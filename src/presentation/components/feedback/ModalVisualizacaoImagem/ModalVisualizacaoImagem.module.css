@@ -157,8 +157,8 @@
   .modal__footer {
     flex-direction: column;
   }
-  
-  .modal__botaoUpload,
+
+    .modal__botaoUpload,
   .modal__botaoRemover {
     width: 100%;
     justify-content: center;

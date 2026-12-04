@@ -1,4 +1,4 @@
-import {listarClientesExcluidosUseCase, recuperarClienteUseCase} from '@presentation/dependencies/clientes';
+import {clienteRepository} from '@presentation/dependencies/clientes';
 import {Modal, Paginacao, Tabela} from '@/presentation/components';
 import {ModalFormulario} from '@/presentation/components/feedback/ModalFormulario';
 import {useClientes} from '@/presentation/contexts/ContextoClientes';
@@ -15,8 +15,11 @@ interface ModalClientesExcluidosProps {
     aoFechar: () => void;
 }
 
-export function ModalClientesExcluidos({estaAberto, aoFechar}: Readonly<ModalClientesExcluidosProps>) {
-    const {dispatch} = useClientes();
+export function ModalClientesExcluidos({
+                                           estaAberto,
+                                           aoFechar,
+                                       }: Readonly<ModalClientesExcluidosProps>) {
+    const {adicionarCliente} = useClientes();
     const [clientes, setClientes] = useState<ClienteResponse[]>([]);
     const [carregando, setCarregando] = useState(false);
     const [erro, setErro] = useState<string | null>(null);
@@ -38,10 +41,7 @@ export function ModalClientesExcluidos({estaAberto, aoFechar}: Readonly<ModalCli
         setCarregando(true);
         setErro(null);
         try {
-            const resultado = await listarClientesExcluidosUseCase.executar(
-                pagina ?? 0,
-                TAMANHO_PAGINA_PADRAO,
-            );
+            const resultado = await clienteRepository.listarExcluidos(pagina ?? 0, TAMANHO_PAGINA_PADRAO);
 
             setClientes(resultado.content);
             setTotalPaginas(Math.max(resultado.totalPages, 1));
@@ -75,11 +75,11 @@ export function ModalClientesExcluidos({estaAberto, aoFechar}: Readonly<ModalCli
 
         setEstaRecuperando(true);
         try {
-            const clienteRecuperado = await recuperarClienteUseCase.executar(clienteParaRecuperar.id);
+            const clienteRecuperado = await clienteRepository.recuperarCliente(clienteParaRecuperar.id);
             setClientes((prev) => prev.filter((c) => c.id !== clienteRecuperado.id));
             setTotalRegistros((prev) => Math.max(prev - 1, 0));
             fecharConfirmacao();
-            dispatch({tipo: 'ADICIONAR_CLIENTE', payload: clienteRecuperado});
+            adicionarCliente(clienteRecuperado);
         } catch {
             fecharConfirmacao();
             setErro('Não foi possível recuperar o cliente. Tente novamente mais tarde.');

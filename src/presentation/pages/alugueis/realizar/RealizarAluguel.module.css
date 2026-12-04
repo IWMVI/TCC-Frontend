@@ -23,7 +23,7 @@
 }
 
 .titulo {
-  flex:1;
+    flex: 1;
 
   h1 {
     margin: 0;
@@ -67,7 +67,8 @@
     min-height: 280px;
 }
 
-.secaoCliente > *, .secaoTraje > * {
+.secaoCliente > *,
+.secaoTraje > * {
     flex: 1;
 }
 

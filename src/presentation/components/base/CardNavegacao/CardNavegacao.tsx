@@ -10,7 +10,13 @@ interface CardNavegacaoProps {
     textoBotao?: string;
 }
 
-export function CardNavegacao({icone, titulo, descricao, rota, textoBotao = 'Acessar'}: Readonly<CardNavegacaoProps>) {
+export function CardNavegacao({
+                                  icone,
+                                  titulo,
+                                  descricao,
+                                  rota,
+                                  textoBotao = 'Acessar',
+                              }: Readonly<CardNavegacaoProps>) {
     const navegar = useNavigate();
 
     return (

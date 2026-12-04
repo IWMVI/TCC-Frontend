@@ -1,14 +1,16 @@
-import {atualizarAluguelUseCase, buscarAluguelPorIdUseCase} from '@presentation/dependencies/alugueis';
+import {aluguelRepository} from '@presentation/dependencies/alugueis';
 import {trajeRepository as trajeRepositorio} from '@presentation/dependencies/trajes';
 import {Botao, Card} from '@/presentation/components';
 import styles from '@/presentation/pages/alugueis/editar/EditarAluguel.module.css';
 import {DetalhesAluguel} from '@/presentation/pages/alugueis/realizar/components/DetalhesAluguel';
 import {SelecionadorTraje} from '@/presentation/pages/alugueis/realizar/components/SelecionadorTraje';
 import {obterTipoOcasiaoPorValor} from '@/presentation/pages/alugueis/utils/ocasiao';
-import {obterAliasStatusAluguel, obterStatusAluguelPorValor,} from '@/presentation/pages/alugueis/utils/status';
+import {
+  obterAliasStatusAluguel,
+  obterStatusAluguelPorValor,
+} from '@/presentation/pages/alugueis/utils/status';
 import {
   converterMoedaBrParaNumero,
-  formatarMoedaBrPartindoDeDigitos,
   formatarNumeroParaMoedaBr,
   mascararCpfCnpj,
 } from '@/presentation/utils/formatacoes';
@@ -19,23 +21,13 @@ import {
   StatusAluguel,
   TipoOcasiao,
   Traje,
+  validarDadosAtualizacaoAluguel,
 } from '@domain/entidades';
-import {usePeriodosOcupadosTrajes} from '@/presentation/pages/alugueis/hooks/usePeriodosOcupadosTrajes';
-import {
-  dataDevolucaoComConflitoReserva,
-  dataDevolucaoIndisponivel,
-  periodosConflitam,
-} from '@/presentation/pages/alugueis/utils/validacaoDatasAluguel';
-import {useCallback, useEffect, useState} from 'react';
+import {useFormularioItensAluguel} from '@/presentation/pages/alugueis/hooks/useFormularioItensAluguel';
+import {periodosConflitam} from '@/presentation/pages/alugueis/utils/validacaoDatasAluguel';
+import {useEffect, useState} from 'react';
 import {Alert} from 'react-bootstrap';
 import {useNavigate, useParams} from 'react-router-dom';
-
-const buscarTrajePorIdUseCase = new BuscarTrajePorIdUseCase(trajeRepositorio);
-
-interface ItemSelecionado {
-  trajeId: number;
-  traje: Traje;
-}
 
 export function EditarAluguel() {
   const navigate = useNavigate();
@@ -46,13 +38,9 @@ export function EditarAluguel() {
   const [estaCarregando, setEstaCarregando] = useState(true);
   const [estaEnviando, setEstaEnviando] = useState(false);
 
-  const [itensSelecionados, setItensSelecionados] = useState<ItemSelecionado[]>([]);
-  const [dataRetirada, setDataRetirada] = useState('');
-  const [dataDevolucao, setDataDevolucao] = useState('');
   const [observacoes, setObservacoes] = useState('');
   const [ocasiao, setOcasiao] = useState<TipoOcasiao | ''>('');
   const [status, setStatus] = useState<StatusAluguel | ''>('');
-  const [valorDesconto, setValorDesconto] = useState('0,00');
 
   const [alertaSucesso, setAlertaSucesso] = useState<string | null>(null);
   const [alertaErro, setAlertaErro] = useState<string | null>(null);
@@ -74,25 +62,37 @@ export function EditarAluguel() {
     }
   }, [alertaErro]);
 
-  const calcularSubtotal = useCallback(() => {
-    return itensSelecionados.reduce((total, item) => total + (item.traje.preco || 0), 0);
-  }, [itensSelecionados]);
-
-  const descontoNumerico = converterMoedaBrParaNumero(valorDesconto);
-  const trajeIds = itensSelecionados.map((item) => item.trajeId);
   const dataRetiradaOriginal = aluguel?.dataRetirada?.split('T')[0];
   const dataDevolucaoOriginal = aluguel?.dataDevolucao?.split('T')[0];
-  const { periodosOcupados, estaCarregando: carregandoPeriodos } = usePeriodosOcupadosTrajes({
-    trajeIds,
-    trajeRepository: trajeRepositorio,
+
+  const {
+    itensSelecionados,
+    setItensSelecionados,
+    dataRetirada,
+    setDataRetirada,
+    dataDevolucao,
+    setDataDevolucao,
+    valorDesconto,
+    setValorDesconto,
+    periodosOcupados,
+    carregandoPeriodos,
+    calcularSubtotal,
+    adicionarTraje,
+    removerTraje,
+    handleDataRetiradaChange,
+    handleDataDevolucaoChange,
+    handleValorDescontoChange,
+  } = useFormularioItensAluguel({
     dataRetiradaIgnorar: dataRetiradaOriginal,
     dataDevolucaoIgnorar: dataDevolucaoOriginal,
   });
 
+  const descontoNumerico = converterMoedaBrParaNumero(valorDesconto);
+
   useEffect(() => {
     async function carregarAluguel() {
       try {
-        const dados = await buscarAluguelPorIdUseCase.executar(aluguelId);
+        const dados = await aluguelRepository.buscarPorId(aluguelId);
         setAluguel(dados);
         setDataRetirada(dados.dataRetirada?.split('T')[0] || '');
         setDataDevolucao(dados.dataDevolucao?.split('T')[0] || '');
@@ -104,7 +104,7 @@ export function EditarAluguel() {
         const itens = dados.itens ?? [];
         const trajesDetalhados = await Promise.all(
           itens.map(async (item) => {
-            const traje = await buscarTrajePorIdUseCase.executar(item.trajeId);
+            const traje = await trajeRepositorio.buscarPorId(item.trajeId);
             return { trajeId: item.trajeId, traje: traje as unknown as Traje };
           })
         );
@@ -119,56 +119,7 @@ export function EditarAluguel() {
     if (aluguelId > 0) {
       carregarAluguel();
     }
-  }, [aluguelId]);
-
-	function adicionarTraje(traje: Traje) {
-		if (!traje.id) {
-			return;
-		}
-
-    const trajeId = traje.id;
-
-    setItensSelecionados((estadoAtual) => {
-      if (estadoAtual.some((item) => item.trajeId === trajeId)) {
-        return estadoAtual;
-      }
-
-      return [...estadoAtual, { trajeId, traje }];
-    });
-  }
-
-  function removerTraje(index: number) {
-    setItensSelecionados((estadoAtual) => estadoAtual.filter((_, i) => i !== index));
-  }
-
-  function handleDataRetiradaChange(novaData: string) {
-    setDataRetirada(novaData);
-    if (
-      dataDevolucao &&
-      (dataDevolucao <= novaData ||
-        dataDevolucaoIndisponivel(novaData, dataDevolucao, periodosOcupados))
-    ) {
-      setDataDevolucao('');
-    }
-  }
-
-  function handleDataDevolucaoChange(novaData: string) {
-    if (dataRetirada && novaData <= dataRetirada) {
-      return;
-    }
-    if (dataRetirada && dataDevolucaoComConflitoReserva(dataRetirada, novaData, periodosOcupados)) {
-      return;
-    }
-    setDataDevolucao(novaData);
-  }
-
-  function handleValorDescontoChange(valor: string) {
-    const descontoFormatado = formatarMoedaBrPartindoDeDigitos(valor);
-    const descontoDigitado = converterMoedaBrParaNumero(descontoFormatado);
-    const subtotalAtual = calcularSubtotal();
-    const descontoFinal = Math.min(descontoDigitado, subtotalAtual);
-    setValorDesconto(formatarNumeroParaMoedaBr(descontoFinal));
-  }
+  }, [aluguelId, setDataDevolucao, setDataRetirada, setItensSelecionados, setValorDesconto]);
 
   async function handleAtualizar() {
     if (!aluguel) {
@@ -227,7 +178,8 @@ export function EditarAluguel() {
         itens,
       };
 
-      await atualizarAluguelUseCase.executar(aluguelId, dados);
+      validarDadosAtualizacaoAluguel(dados);
+      await aluguelRepository.atualizar(aluguelId, dados);
       setAlertaSucesso('Aluguel atualizado com sucesso');
     } catch {
       setAlertaErro('Não foi possível atualizar o aluguel. Verifique os dados e tente novamente');
@@ -331,18 +283,18 @@ export function EditarAluguel() {
         </Card>
       </main>
 
-        <div className={styles.acoes}>
-            <Botao tipo="primario" onClick={handleAtualizar} disabled={estaEnviando}>
-                {estaEnviando ? 'Salvando...' : 'Salvar Alterações'}
-            </Botao>
-            <Botao
-                tipo="secundario"
-                onClick={() => navigate('/alugueis/listar', {replace: true})}
-                disabled={estaEnviando}
-            >
-                Cancelar
-            </Botao>
-        </div>
+      <div className={styles.acoes}>
+        <Botao tipo="primario" onClick={handleAtualizar} disabled={estaEnviando}>
+          {estaEnviando ? 'Salvando...' : 'Salvar Alterações'}
+        </Botao>
+        <Botao
+            tipo="secundario"
+            onClick={() => navigate('/alugueis/listar', {replace: true})}
+            disabled={estaEnviando}
+        >
+          Cancelar
+        </Botao>
+      </div>
 
       {alertaSucesso && (
         <Alert

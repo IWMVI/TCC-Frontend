@@ -5,7 +5,7 @@ import {SiglaEstado} from '@domain/entidades/clientes/Cliente';
 
 describe('ContextoClientes', () => {
   function TestComponent() {
-    const { estado, dispatch } = useClientes();
+      const {estado, adicionarCliente, definirCarregando, definirErro} = useClientes();
     return (
       <div>
         <div data-testid="clientes-count">{estado.clientes.length}</div>
@@ -31,21 +31,15 @@ describe('ContextoClientes', () => {
               },
               dataCadastro: '2024-01-01',
             };
-            dispatch({ tipo: 'ADICIONAR_CLIENTE', payload: novoCliente });
+              adicionarCliente(novoCliente);
           }}
         >
           Adicionar
         </button>
-        <button
-          data-testid="btn-carregando"
-          onClick={() => dispatch({ tipo: 'SET_CARREGANDO', payload: true })}
-        >
+          <button data-testid="btn-carregando" onClick={() => definirCarregando(true)}>
           Carregando
         </button>
-        <button
-          data-testid="btn-erro"
-          onClick={() => dispatch({ tipo: 'SET_ERRO', payload: 'Erro de teste' })}
-        >
+          <button data-testid="btn-erro" onClick={() => definirErro('Erro de teste')}>
           Erro
         </button>
       </div>

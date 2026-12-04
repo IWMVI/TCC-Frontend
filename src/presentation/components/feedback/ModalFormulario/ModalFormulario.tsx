@@ -10,10 +10,10 @@ interface ModalFormularioProps {
 }
 
 export function ModalFormulario({
-    titulo,
-    estaAberto,
-    aoFechar,
-    children,
+                                    titulo,
+                                    estaAberto,
+                                    aoFechar,
+                                    children,
 }: Readonly<ModalFormularioProps>) {
     if (!estaAberto) {
         return null;
@@ -30,13 +30,8 @@ export function ModalFormulario({
             <dialog className={styles.modal__container} open>
                 <div className={styles.modal__header}>
                     <h2 className={styles.modal__titulo}>{titulo}</h2>
-                    <button
-                        type="button"
-                        className={styles.modal__fechar}
-                        onClick={aoFechar}
-                        title="Fechar"
-                    >
-                        <X size={20} />
+                    <button type="button" className={styles.modal__fechar} onClick={aoFechar} title="Fechar">
+                        <X size={20}/>
                     </button>
                 </div>
                 <div className={styles.modal__body}>{children}</div>

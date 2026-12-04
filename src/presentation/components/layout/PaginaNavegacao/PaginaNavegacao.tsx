@@ -24,7 +24,12 @@ interface PaginaNavegacaoProps {
     opcoes: readonly OpcaoPaginaNavegacao[];
 }
 
-export function PaginaNavegacao({titulo, rotuloOpcoes, classes, opcoes}: Readonly<PaginaNavegacaoProps>) {
+export function PaginaNavegacao({
+                                    titulo,
+                                    rotuloOpcoes,
+                                    classes,
+                                    opcoes,
+                                }: Readonly<PaginaNavegacaoProps>) {
     return (
         <div className={classes.raiz}>
             <section className={classes.cabecalho}>

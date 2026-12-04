@@ -1,5 +1,8 @@
 import {act, renderHook} from '@testing-library/react';
-import {formatarValorDigitado, useFormTraje} from '@/presentation/pages/trajes/hooks/useFormTraje';
+import {
+    formatarValorDigitado,
+    useFormTraje,
+} from '@/presentation/pages/trajes/hooks/useFormTraje';
 
 describe('useFormTraje', () => {
   it('deve retornar estado inicial correto', () => {

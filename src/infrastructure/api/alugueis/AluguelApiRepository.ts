@@ -5,11 +5,11 @@ import {
     AluguelResponse,
     AluguelUpdateRequest,
     DevolucaoRequest,
-    DevolucaoResponse
+    DevolucaoResponse,
 } from '@domain/entidades';
-import {FalhaConexao, FalhaRequisicao} from '@infrastructure/api/shared/erros';
 import {PaginacaoResultado} from '@/domain/types/PaginacaoResultado';
 import {httpClient} from '@/infrastructure/api/shared/httpClient';
+import {traduzirErroApi} from '@/infrastructure/api/apiErrorHandler';
 
 import {RecursoNaoEncontrado} from '@domain/erros';
 
@@ -23,37 +23,23 @@ export class AluguelApiRepository implements IAluguelRepository {
   async listar(
     busca?: string,
     pagina: number = 0,
-    tamanho: number = 10,
+    tamanho: number = 10
   ): Promise<PaginacaoResultado<AluguelResponse>> {
     try {
-		const resposta = await this.aluguelApi.get<AluguelResponse[]>('/alugueis');
-		const termoBusca = busca?.trim().toLowerCase();
-		
-		const filtrados = termoBusca
-			? resposta.data.filter((aluguel) => {
-				const idMatch = String(aluguel.id).includes(termoBusca);
-				const nomeMatch = aluguel.nomeCliente?.toLowerCase().includes(termoBusca);
-				return idMatch || nomeMatch;
-			})
-			: resposta.data;
-		
-		const inicio = pagina * tamanho;
-		const fim = inicio + tamanho;
-		const content = filtrados.slice(inicio, fim);
-		const totalElements = filtrados.length;
-		const totalPages = Math.ceil(totalElements / tamanho);
-		
-		return {
-			content,
-			totalElements,
-			totalPages,
-			size: tamanho,
-			number: pagina,
-			first: pagina === 0,
-			last: pagina >= Math.max(totalPages - 1, 0),
-		};
+        const resposta = await this.aluguelApi.get<AluguelResponse[]>('/alugueis');
+        const termoBusca = busca?.trim().toLowerCase();
+
+        const filtrados = termoBusca
+            ? resposta.data.filter((aluguel) => {
+                const idMatch = String(aluguel.id).includes(termoBusca);
+                const nomeMatch = aluguel.nomeCliente?.toLowerCase().includes(termoBusca);
+                return idMatch || nomeMatch;
+            })
+            : resposta.data;
+
+        return this.paginar(filtrados, pagina, tamanho);
     } catch (error_) {
-      throw this.criarErro(error_, 'Erro ao listar aluguéis');
+        throw traduzirErroApi(error_, 'Erro ao listar aluguéis');
     }
   }
 
@@ -65,48 +51,48 @@ export class AluguelApiRepository implements IAluguelRepository {
       if (isAxiosError(error_) && error_.response?.status === 404) {
         throw new RecursoNaoEncontrado('Aluguel', id);
       }
-      throw this.criarErro(error_, 'Erro ao buscar aluguel');
+        throw traduzirErroApi(error_, 'Erro ao buscar aluguel');
     }
   }
 
   async criar(dados: AluguelRequest): Promise<AluguelResponse> {
     try {
-		const payload = {
-			clienteId: dados.clienteId,
-			dataRetirada: dados.dataRetirada,
-			dataDevolucao: dados.dataDevolucao,
-			valorDesconto: dados.valorDesconto,
-			observacoes: dados.observacoes || null,
-			ocasiao: dados.ocasiao,
-			itens: dados.itens,
-		};
-		
-		const resposta = await this.aluguelApi.post<AluguelResponse>('/alugueis', payload);
+        const payload = {
+            clienteId: dados.clienteId,
+            dataRetirada: dados.dataRetirada,
+            dataDevolucao: dados.dataDevolucao,
+            valorDesconto: dados.valorDesconto,
+            observacoes: dados.observacoes || null,
+            ocasiao: dados.ocasiao,
+            itens: dados.itens,
+        };
+
+        const resposta = await this.aluguelApi.post<AluguelResponse>('/alugueis', payload);
       return resposta.data;
     } catch (error_) {
-      throw this.criarErro(error_, 'Erro ao criar aluguel');
+        throw traduzirErroApi(error_, 'Erro ao criar aluguel');
     }
   }
-	
-	async atualizar(id: number, dados: AluguelUpdateRequest): Promise<AluguelResponse> {
+
+    async atualizar(id: number, dados: AluguelUpdateRequest): Promise<AluguelResponse> {
     try {
-		const payload = {
-			dataRetirada: dados.dataRetirada,
-			dataDevolucao: dados.dataDevolucao,
-			valorDesconto: dados.valorDesconto,
-			observacoes: dados.observacoes || null,
-			status: dados.status,
-			ocasiao: dados.ocasiao,
-			itens: dados.itens,
-		};
-		
-		const resposta = await this.aluguelApi.put<AluguelResponse>(`/alugueis/${id}`, payload);
+        const payload = {
+            dataRetirada: dados.dataRetirada,
+            dataDevolucao: dados.dataDevolucao,
+            valorDesconto: dados.valorDesconto,
+            observacoes: dados.observacoes || null,
+            status: dados.status,
+            ocasiao: dados.ocasiao,
+            itens: dados.itens,
+        };
+
+        const resposta = await this.aluguelApi.put<AluguelResponse>(`/alugueis/${id}`, payload);
       return resposta.data;
     } catch (error_) {
       if (isAxiosError(error_) && error_.response?.status === 404) {
         throw new RecursoNaoEncontrado('Aluguel', id);
       }
-      throw this.criarErro(error_, 'Erro ao atualizar aluguel');
+        throw traduzirErroApi(error_, 'Erro ao atualizar aluguel');
     }
   }
 
@@ -117,26 +103,26 @@ export class AluguelApiRepository implements IAluguelRepository {
       if (isAxiosError(error_) && error_.response?.status === 404) {
         throw new RecursoNaoEncontrado('Aluguel', id);
       }
-      throw this.criarErro(error_, 'Erro ao deletar aluguel');
+        throw traduzirErroApi(error_, 'Erro ao deletar aluguel');
     }
   }
 
   async marcarComoConcluido(id: number): Promise<AluguelResponse> {
     try {
-		const resposta = await this.aluguelApi.put<AluguelResponse>(`/alugueis/${id}/concluir`);
+        const resposta = await this.aluguelApi.put<AluguelResponse>(`/alugueis/${id}/concluir`);
       return resposta.data;
     } catch (error_) {
       if (isAxiosError(error_) && error_.response?.status === 404) {
         throw new RecursoNaoEncontrado('Aluguel', id);
       }
-      throw this.criarErro(error_, 'Erro ao marcar aluguel como concluído');
+        throw traduzirErroApi(error_, 'Erro ao marcar aluguel como concluído');
     }
   }
 
   async listarComFiltros(
     filtros: FiltrosAluguel,
     pagina: number = 0,
-    tamanho: number = 10,
+    tamanho: number = 10
   ): Promise<PaginacaoResultado<AluguelResponse>> {
     try {
       const params: Record<string, string | number> = {};
@@ -144,29 +130,16 @@ export class AluguelApiRepository implements IAluguelRepository {
       if (filtros.status != null) params['status'] = filtros.status;
       if (filtros.clienteId != null) params['clienteId'] = filtros.clienteId;
       if (filtros.nomeCliente != null) params['nomeCliente'] = filtros.nomeCliente;
-      if (filtros.dataRetiradaInicio != null) params['dataRetiradaInicio'] = filtros.dataRetiradaInicio;
+        if (filtros.dataRetiradaInicio != null)
+            params['dataRetiradaInicio'] = filtros.dataRetiradaInicio;
       if (filtros.dataRetiradaFim != null) params['dataRetiradaFim'] = filtros.dataRetiradaFim;
       if (filtros.ocasiao != null) params['ocasiao'] = filtros.ocasiao;
 
       const resposta = await this.aluguelApi.get<AluguelResponse[]>('/alugueis', { params });
 
-      const inicio = pagina * tamanho;
-      const fim = inicio + tamanho;
-      const content = resposta.data.slice(inicio, fim);
-      const totalElements = resposta.data.length;
-      const totalPages = Math.ceil(totalElements / tamanho);
-
-      return {
-        content,
-        totalElements,
-        totalPages,
-        size: tamanho,
-        number: pagina,
-        first: pagina === 0,
-        last: pagina >= Math.max(totalPages - 1, 0),
-      };
+        return this.paginar(resposta.data, pagina, tamanho);
     } catch (error_) {
-      throw this.criarErro(error_, 'Erro ao listar aluguéis com filtros');
+        throw traduzirErroApi(error_, 'Erro ao listar aluguéis com filtros');
     }
   }
 
@@ -174,43 +147,61 @@ export class AluguelApiRepository implements IAluguelRepository {
     try {
       const resposta = await this.aluguelApi.post<DevolucaoResponse>(
         `/alugueis/${aluguelId}/devolucao`,
-        dados,
+          dados
       );
       return resposta.data;
     } catch (error_) {
       if (isAxiosError(error_) && error_.response?.status === 404) {
         throw new RecursoNaoEncontrado('Aluguel', aluguelId);
       }
-      throw this.criarErro(error_, 'Erro ao registrar devolução');
+        throw traduzirErroApi(error_, 'Erro ao registrar devolução');
     }
   }
 
   async buscarAtivoByTrajeId(trajeId: number): Promise<AluguelResponse> {
     try {
-      const resposta = await this.aluguelApi.get<AluguelResponse>(`/alugueis/traje/${trajeId}/ativo`);
+        const resposta = await this.aluguelApi.get<AluguelResponse>(
+            `/alugueis/traje/${trajeId}/ativo`
+        );
       return resposta.data;
     } catch (error_) {
       if (isAxiosError(error_) && error_.response?.status === 404) {
         throw new RecursoNaoEncontrado('Aluguel ativo para o traje', trajeId);
       }
-      throw this.criarErro(error_, 'Erro ao buscar aluguel ativo do traje');
+        throw traduzirErroApi(error_, 'Erro ao buscar aluguel ativo do traje');
     }
   }
 
   async gerarContratoPdf(id: number): Promise<Blob> {
     try {
-      const resposta = await this.aluguelApi.get<Blob>(
-        `/alugueis/${id}/contrato`,
-        { responseType: 'blob' },
-      );
+        const resposta = await this.aluguelApi.get<Blob>(`/alugueis/${id}/contrato`, {
+            responseType: 'blob',
+        });
       return resposta.data;
     } catch (error_) {
       if (isAxiosError(error_) && error_.response?.status === 404) {
         throw new RecursoNaoEncontrado('Aluguel', id);
       }
-      throw this.criarErro(error_, 'Erro ao gerar contrato');
+        throw traduzirErroApi(error_, 'Erro ao gerar contrato');
     }
   }
+
+    private paginar<T>(itens: T[], pagina: number, tamanho: number): PaginacaoResultado<T> {
+        const inicio = pagina * tamanho;
+        const fim = inicio + tamanho;
+        const totalElements = itens.length;
+        const totalPages = Math.ceil(totalElements / tamanho);
+
+        return {
+            content: itens.slice(inicio, fim),
+            totalElements,
+            totalPages,
+            size: tamanho,
+            number: pagina,
+            first: pagina === 0,
+            last: pagina >= Math.max(totalPages - 1, 0),
+        };
+    }
 
   private normalizarResposta(aluguel: AluguelResponse): AluguelResponse {
     return {
@@ -225,19 +216,4 @@ export class AluguelApiRepository implements IAluguelRepository {
         })) ?? [],
     };
   }
-
-  private criarErro(error: unknown, mensagemPadrao: string): Error {
-    if (isAxiosError(error)) {
-      if (!error.response) {
-		  return new FalhaConexao(error.message || 'Não foi possível conectar ao servidor');
-      }
-
-      const dados = error.response.data as Record<string, unknown>;
-		const mensagem = (dados?.message as string) || (dados?.erro as string) || mensagemPadrao;
-		return new FalhaRequisicao(mensagem, error.response.status);
-    }
-	  
-	  return error instanceof Error ? error : new Error(mensagemPadrao);
-  }
 }
-

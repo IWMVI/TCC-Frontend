@@ -1,5 +1,5 @@
 import {normalizarDataIso} from '@domain/utils/comuns/dataIso';
-import {formatarDataBr, formatarDataExtensoBr,} from '@/presentation/utils/formatarData';
+import {formatarDataBr, formatarDataExtensoBr} from '@/presentation/utils/formatarData';
 
 describe('formatarDataBr', () => {
   it('formata data ISO como dd/mm/aaaa', () => {

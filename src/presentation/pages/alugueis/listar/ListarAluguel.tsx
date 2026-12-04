@@ -1,4 +1,3 @@
-import {aluguelRepositorio} from '@presentation/dependencies/alugueis';
 import {
   BadgeStatusValor,
   Botao,
@@ -20,36 +19,34 @@ import paginaListagemStyles from '@/presentation/styles/PaginaListagem.module.cs
 import {formatarDataBr} from '@/presentation/utils/formatarData';
 import styles from '@/presentation/pages/alugueis/listar/ListarAluguel.module.css';
 import {obterAliasTipoOcasiao} from '@/presentation/pages/alugueis/utils/ocasiao';
-import {
-  BuscarAluguelPorIdUseCase,
-  DeletarAluguelUseCase,
-  GerarContratoAluguelUseCase,
-  ListarAlugueisUseCase,
-} from '@application/alugueis';
 import {ResumoFinanceiroAluguel} from '@/presentation/pages/alugueis/components/ResumoFinanceiroAluguel';
 import {calcularResumoFinanceiroDeAluguel} from '@/presentation/pages/alugueis/utils/resumoFinanceiro';
 import {statusPermiteDevolucao} from '@/presentation/pages/alugueis/utils/status';
+import {useListagemAlugueis} from '@/presentation/pages/alugueis/hooks/useListagemAlugueis';
 import {AluguelResponse, StatusAluguel, TipoOcasiao} from '@domain/entidades';
 import {FiltrosAluguel} from '@domain/interfaces';
-import {Edit2, Eye, FileText, Filter, MoreVertical, RotateCcw, Trash2,} from 'lucide-react';
-import {TAMANHO_PAGINA_PADRAO} from '@domain/constants/comuns/paginacao';
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {Edit2, Eye, FileText, Filter, MoreVertical, RotateCcw, Trash2} from 'lucide-react';
+import {useState} from 'react';
 import {Alert, Dropdown} from 'react-bootstrap';
 import {Link, useNavigate} from 'react-router-dom';
-
-const listarAlugueisUseCase = new ListarAlugueisUseCase(aluguelRepositorio);
-const deletarAluguelUseCase = new DeletarAluguelUseCase(aluguelRepositorio);
-const buscarAluguelPorIdUseCase = new BuscarAluguelPorIdUseCase(aluguelRepositorio);
-const gerarContratoUseCase = new GerarContratoAluguelUseCase(aluguelRepositorio);
-
 export function ListarAluguel() {
   const navigate = useNavigate();
-  const [alugueis, setAluguel] = useState<AluguelResponse[]>([]);
-  const [estaCarregando, setEstaCarregando] = useState(false);
-  const [paginaAtual, setPaginaAtual] = useState(0);
-  const [totalPaginas, setTotalPaginas] = useState(0);
-  const [totalRegistros, setTotalRegistros] = useState(0);
-  const [tamanhoPagina, setTamanhoPagina] = useState(TAMANHO_PAGINA_PADRAO);
+  const {
+    alugueis,
+    estaCarregando,
+    paginaAtual,
+    totalPaginas,
+    totalRegistros,
+    tamanhoPagina,
+    alertaSucesso,
+    alertaErro,
+    setAlertaSucesso,
+    setAlertaErro,
+    carregarAluguel,
+    buscarDetalhes,
+    gerarContratoPdf,
+    excluirAluguel,
+  } = useListagemAlugueis();
 
   // Filter panel state (Task 13.1)
   const [painelFiltrosAberto, setPainelFiltrosAberto] = useState(false);
@@ -63,79 +60,15 @@ export function ListarAluguel() {
   const [modalDetalhesAberto, setModalDetalhesAberto] = useState(false);
   const [aluguelDetalhes, setAluguelDetalhes] = useState<AluguelResponse | null>(null);
   const [aluguelParaExcluir, setAluguelParaExcluir] = useState<AluguelResponse | null>(null);
-  const [alertaSucesso, setAlertaSucesso] = useState<string | null>(null);
-  const [alertaErro, setAlertaErro] = useState<string | null>(null);
-
-  const abortControllerRef = useRef<AbortController | null>(null);
-  const filtrosRef = useRef<FiltrosAluguel>(filtros);
-  filtrosRef.current = filtros;
-
-  useEffect(() => {
-    if (alertaSucesso || alertaErro) {
-      const timer = setTimeout(() => {
-        setAlertaSucesso(null);
-        setAlertaErro(null);
-      }, 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [alertaSucesso, alertaErro]);
-
-  // Task 13.2: refactored to use executarComFiltros
-  const carregarAluguel = useCallback(async (filtrosParam?: FiltrosAluguel, pagina?: number) => {
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
-
-    abortControllerRef.current = new AbortController();
-    const signal = abortControllerRef.current.signal;
-
-    setEstaCarregando(true);
-    try {
-      const resultado = await listarAlugueisUseCase.executarComFiltros(
-        filtrosParam ?? filtrosRef.current,
-        pagina ?? 0,
-        TAMANHO_PAGINA_PADRAO
-      );
-
-      if (!signal.aborted) {
-        setAluguel(resultado.content);
-        setTotalPaginas(Math.max(resultado.totalPages, 1));
-        setTotalRegistros(resultado.totalElements);
-        setTamanhoPagina(TAMANHO_PAGINA_PADRAO);
-        setPaginaAtual(resultado.number);
-      }
-    } catch (erro) {
-      if (erro instanceof Error && erro.name !== 'AbortError') {
-        setAlertaErro('Erro ao carregar aluguéis');
-      }
-    } finally {
-      if (!signal.aborted) {
-        setEstaCarregando(false);
-      }
-    }
-  }, []);
 
   function buscarComFiltros(filtrosParam: FiltrosAluguel) {
     setPainelFiltrosAberto(false);
     carregarAluguel(filtrosParam, 0);
   }
 
-  // Task 13.2: initialize with ATIVO status on mount
-  useEffect(() => {
-    carregarAluguel({ status: StatusAluguel.ATIVO });
-  }, [carregarAluguel]);
-
-  useEffect(() => {
-    return () => {
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
-      }
-    };
-  }, []);
-
   async function verDetalhes(aluguel: AluguelResponse) {
     try {
-      const detalhes = await buscarAluguelPorIdUseCase.executar(aluguel.id);
+      const detalhes = await buscarDetalhes(aluguel.id);
       setAluguelDetalhes(detalhes);
       setModalDetalhesAberto(true);
     } catch {
@@ -145,7 +78,7 @@ export function ListarAluguel() {
 
   async function gerarContrato(aluguel: AluguelResponse) {
     try {
-      const blob = await gerarContratoUseCase.executar(aluguel.id);
+      const blob = await gerarContratoPdf(aluguel.id);
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
@@ -163,7 +96,7 @@ export function ListarAluguel() {
     if (!aluguelParaExcluir) return;
 
     try {
-      await deletarAluguelUseCase.executar(aluguelParaExcluir.id);
+      await excluirAluguel(aluguelParaExcluir.id);
       setModalAberto(false);
       setAlertaSucesso('Aluguel excluído com sucesso');
       carregarAluguel(filtros, paginaAtual);
@@ -315,101 +248,101 @@ export function ListarAluguel() {
         onFechar={() => setPainelFiltrosAberto(false)}
       >
         <PainelFiltro variante="lateral">
-              <PainelFiltroControles>
-                <PainelFiltroCampo id="filtro-status" label="Status">
-                  <PainelFiltroSelect
-                    id="filtro-status"
-                    value={filtros.status ?? ''}
-                    onChange={(e) =>
+          <PainelFiltroControles>
+            <PainelFiltroCampo id="filtro-status" label="Status">
+              <PainelFiltroSelect
+                  id="filtro-status"
+                  value={filtros.status ?? ''}
+                  onChange={(e) =>
                       setFiltros((prev) => ({
                         ...prev,
                         status: e.target.value ? (e.target.value as StatusAluguel) : undefined,
                       }))
-                    }
-                  >
-                    <option value="">Todos</option>
-                    <option value={StatusAluguel.ATIVO}>Ativo</option>
-                    <option value={StatusAluguel.ATRASO}>Em Atraso</option>
-                    <option value={StatusAluguel.CONCLUIDO}>Concluído</option>
-                    <option value={StatusAluguel.CANCELADO}>Cancelado</option>
-                  </PainelFiltroSelect>
-                </PainelFiltroCampo>
+                  }
+              >
+                <option value="">Todos</option>
+                <option value={StatusAluguel.ATIVO}>Ativo</option>
+                <option value={StatusAluguel.ATRASO}>Em Atraso</option>
+                <option value={StatusAluguel.CONCLUIDO}>Concluído</option>
+                <option value={StatusAluguel.CANCELADO}>Cancelado</option>
+              </PainelFiltroSelect>
+            </PainelFiltroCampo>
 
-                <PainelFiltroCampo id="filtro-nomeCliente" label="Nome do Cliente">
-                  <PainelFiltroInput
-                    id="filtro-nomeCliente"
-                    type="text"
-                    value={filtros.nomeCliente ?? ''}
-                    placeholder="Ex: João Silva"
-                    onChange={(e) =>
+            <PainelFiltroCampo id="filtro-nomeCliente" label="Nome do Cliente">
+              <PainelFiltroInput
+                  id="filtro-nomeCliente"
+                  type="text"
+                  value={filtros.nomeCliente ?? ''}
+                  placeholder="Ex: João Silva"
+                  onChange={(e) =>
                       setFiltros((prev) => ({
                         ...prev,
                         nomeCliente: e.target.value || undefined,
                       }))
-                    }
-                  />
-                </PainelFiltroCampo>
+                  }
+              />
+            </PainelFiltroCampo>
 
-                <PainelFiltroCampo>
-                  <Calendario
-                    id="filtro-dataRetiradaInicio"
-                    label="Retirada — início"
-                    value={filtros.dataRetiradaInicio ?? ''}
-                    onChange={(valor) =>
+            <PainelFiltroCampo>
+              <Calendario
+                  id="filtro-dataRetiradaInicio"
+                  label="Retirada — início"
+                  value={filtros.dataRetiradaInicio ?? ''}
+                  onChange={(valor) =>
                       setFiltros((prev) => ({
                         ...prev,
                         dataRetiradaInicio: valor || undefined,
                       }))
-                    }
-                    permitirPassado
-                  />
-                </PainelFiltroCampo>
+                  }
+                  permitirPassado
+              />
+            </PainelFiltroCampo>
 
-                <PainelFiltroCampo>
-                  <Calendario
-                    id="filtro-dataRetiradaFim"
-                    label="Retirada — fim"
-                    value={filtros.dataRetiradaFim ?? ''}
-                    onChange={(valor) =>
+            <PainelFiltroCampo>
+              <Calendario
+                  id="filtro-dataRetiradaFim"
+                  label="Retirada — fim"
+                  value={filtros.dataRetiradaFim ?? ''}
+                  onChange={(valor) =>
                       setFiltros((prev) => ({
                         ...prev,
                         dataRetiradaFim: valor || undefined,
                       }))
-                    }
-                    permitirPassado
-                  />
-                </PainelFiltroCampo>
+                  }
+                  permitirPassado
+              />
+            </PainelFiltroCampo>
 
-                <PainelFiltroCampo id="filtro-ocasiao" label="Ocasião">
-                  <PainelFiltroSelect
-                    id="filtro-ocasiao"
-                    value={filtros.ocasiao ?? ''}
-                    onChange={(e) =>
+            <PainelFiltroCampo id="filtro-ocasiao" label="Ocasião">
+              <PainelFiltroSelect
+                  id="filtro-ocasiao"
+                  value={filtros.ocasiao ?? ''}
+                  onChange={(e) =>
                       setFiltros((prev) => ({
                         ...prev,
                         ocasiao: e.target.value ? (e.target.value as TipoOcasiao) : undefined,
                       }))
-                    }
-                  >
-                    <option value="">Todas</option>
-                    {Object.values(TipoOcasiao).map((ocasiao) => (
-                      <option key={ocasiao} value={ocasiao}>
-                        {obterAliasTipoOcasiao(ocasiao)}
-                      </option>
-                    ))}
-                  </PainelFiltroSelect>
-                </PainelFiltroCampo>
-              </PainelFiltroControles>
+                  }
+              >
+                <option value="">Todas</option>
+                {Object.values(TipoOcasiao).map((ocasiao) => (
+                    <option key={ocasiao} value={ocasiao}>
+                      {obterAliasTipoOcasiao(ocasiao)}
+                    </option>
+                ))}
+              </PainelFiltroSelect>
+            </PainelFiltroCampo>
+          </PainelFiltroControles>
 
-              <PainelFiltroAcoes
-                onBuscar={() => buscarComFiltros(filtros)}
-                onLimpar={() => {
-                  const filtrosLimpos: FiltrosAluguel = { status: StatusAluguel.ATIVO };
-                  setFiltros(filtrosLimpos);
-                  buscarComFiltros(filtrosLimpos);
-                }}
-                carregando={estaCarregando}
-              />
+          <PainelFiltroAcoes
+              onBuscar={() => buscarComFiltros(filtros)}
+              onLimpar={() => {
+                const filtrosLimpos: FiltrosAluguel = {status: StatusAluguel.ATIVO};
+                setFiltros(filtrosLimpos);
+                buscarComFiltros(filtrosLimpos);
+              }}
+              carregando={estaCarregando}
+          />
         </PainelFiltro>
       </MenuFiltrosLateral>
 

@@ -19,19 +19,11 @@ const CORES: Record<string, string> = {
 };
 
 function normalizar(valor: string): string {
-  return valor
-    .trim()
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '');
+    return valor.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 }
 
 export function BadgeStatusValor({ status }: BadgeStatusValorProps) {
   const className = CORES[normalizar(status)] || styles.padrao;
 
-  return (
-    <span className={`${styles.badge} ${className}`}>
-      {status}
-    </span>
-  );
+    return <span className={`${styles.badge} ${className}`}>{status}</span>;
 }

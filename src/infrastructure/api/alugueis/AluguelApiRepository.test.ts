@@ -65,14 +65,24 @@ describe('AluguelApiRepository', () => {
   function erro404(): MockAxiosError {
     const e = new Error('Not Found') as MockAxiosError;
     e.isAxiosError = true;
-    e.response = { status: 404, statusText: 'Not Found', data: { message: 'Não encontrado' }, headers: {} };
+    e.response = {
+      status: 404,
+      statusText: 'Not Found',
+      data: {message: 'Não encontrado'},
+      headers: {},
+    };
     return e;
   }
 
   function erro500(): MockAxiosError {
     const e = new Error('Server Error') as MockAxiosError;
     e.isAxiosError = true;
-    e.response = { status: 500, statusText: 'Error', data: { message: 'Erro interno' }, headers: {} };
+    e.response = {
+      status: 500,
+      statusText: 'Error',
+      data: {message: 'Erro interno'},
+      headers: {},
+    };
     return e;
   }
 
@@ -214,13 +224,16 @@ describe('AluguelApiRepository', () => {
       const resultado = await repositorio.criar(request);
 
       expect(resultado).toEqual(aluguelResponse);
-      expect(mocks.post).toHaveBeenCalledWith('/alugueis', expect.objectContaining({
-        clienteId: 1,
-        dataRetirada: '2026-05-01',
-        dataDevolucao: '2026-05-10',
-        ocasiao: TipoOcasiao.CASAMENTO,
-        itens: [{ trajeId: 10 }],
-      }));
+      expect(mocks.post).toHaveBeenCalledWith(
+          '/alugueis',
+          expect.objectContaining({
+            clienteId: 1,
+            dataRetirada: '2026-05-01',
+            dataDevolucao: '2026-05-10',
+            ocasiao: TipoOcasiao.CASAMENTO,
+            itens: [{trajeId: 10}],
+          })
+      );
     });
 
     it('deve enviar observacoes como null quando não informada', async () => {
@@ -230,9 +243,12 @@ describe('AluguelApiRepository', () => {
 
       await repositorio.criar(request);
 
-      expect(mocks.post).toHaveBeenCalledWith('/alugueis', expect.objectContaining({
-        observacoes: null,
-      }));
+      expect(mocks.post).toHaveBeenCalledWith(
+          '/alugueis',
+          expect.objectContaining({
+            observacoes: null,
+          })
+      );
     });
 
     it('deve enviar observacoes quando informada', async () => {
@@ -242,9 +258,12 @@ describe('AluguelApiRepository', () => {
 
       await repositorio.criar({ ...request, observacoes: 'Evento à noite' });
 
-      expect(mocks.post).toHaveBeenCalledWith('/alugueis', expect.objectContaining({
-        observacoes: 'Evento à noite',
-      }));
+      expect(mocks.post).toHaveBeenCalledWith(
+          '/alugueis',
+          expect.objectContaining({
+            observacoes: 'Evento à noite',
+          })
+      );
     });
 
     it('deve lançar FalhaRequisicao quando criação falhar', async () => {
@@ -275,10 +294,13 @@ describe('AluguelApiRepository', () => {
       const resultado = await repositorio.atualizar(1, updateRequest);
 
       expect(resultado.dataRetirada).toBe('2026-05-02');
-      expect(mocks.put).toHaveBeenCalledWith('/alugueis/1', expect.objectContaining({
-        dataRetirada: '2026-05-02',
-        ocasiao: TipoOcasiao.FORMATURA,
-      }));
+      expect(mocks.put).toHaveBeenCalledWith(
+          '/alugueis/1',
+          expect.objectContaining({
+            dataRetirada: '2026-05-02',
+            ocasiao: TipoOcasiao.FORMATURA,
+          })
+      );
     });
 
     it('deve lançar RecursoNaoEncontrado quando aluguel não existir', async () => {
@@ -438,7 +460,7 @@ describe('AluguelApiRepository', () => {
       injetarApi(mocks);
 
       await expect(repositorio.registrarDevolucao(999, devolucaoRequest)).rejects.toThrow(
-        RecursoNaoEncontrado,
+          RecursoNaoEncontrado
       );
     });
 
@@ -448,7 +470,7 @@ describe('AluguelApiRepository', () => {
       injetarApi(mocks);
 
       await expect(repositorio.registrarDevolucao(1, devolucaoRequest)).rejects.toThrow(
-        FalhaRequisicao,
+          FalhaRequisicao
       );
     });
   });
@@ -484,4 +506,3 @@ describe('AluguelApiRepository', () => {
     });
   });
 });
-

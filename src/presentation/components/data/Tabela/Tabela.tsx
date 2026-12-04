@@ -68,10 +68,10 @@ function isColunaAcoes<T>(coluna: Coluna<T>): boolean {
 function ordenarColunasTabela<T>(colunas: Coluna<T>[]): Coluna<T>[] {
   const colunasAcoes = colunas.filter(isColunaAcoes);
   const colunasStatus = colunas.filter(
-    (coluna) => isColunaStatus(coluna) && !isColunaAcoes(coluna),
+      (coluna) => isColunaStatus(coluna) && !isColunaAcoes(coluna)
   );
   const demaisColunas = colunas.filter(
-    (coluna) => !isColunaStatus(coluna) && !isColunaAcoes(coluna),
+      (coluna) => !isColunaStatus(coluna) && !isColunaAcoes(coluna)
   );
 
   return [...demaisColunas, ...colunasStatus, ...colunasAcoes];
@@ -100,9 +100,7 @@ export function Tabela<T extends object>({
   const exibeMensagemEstado = estaCarregando || registros.length === 0;
   const linhasDados = exibeMensagemEstado ? 0 : registros.length;
   const capacidadeLinhas = preencherLinhas ? linhasPorPagina : linhasDados;
-    const linhasReservadas = exibeMensagemEstado
-        ? 0
-        : Math.max(0, capacidadeLinhas - linhasDados);
+    const linhasReservadas = exibeMensagemEstado ? 0 : Math.max(0, capacidadeLinhas - linhasDados);
 
   return (
     <div className={classeWrapper}>
@@ -162,7 +160,11 @@ export function Tabela<T extends object>({
             ))}
 
           {Array.from({ length: linhasReservadas }, (_, indice) => (
-            <tr key={`reservada-${indice}`} className={styles.tabela__linha_vazia} aria-hidden="true">
+              <tr
+                  key={`reservada-${indice}`}
+                  className={styles.tabela__linha_vazia}
+                  aria-hidden="true"
+              >
               {colunasExibidas.map((coluna) => (
                 <td key={String(coluna.chave)}>&nbsp;</td>
               ))}

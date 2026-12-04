@@ -25,13 +25,27 @@ export function FinanceiroVisaoGeral() {
                 mensagem="Pré-visualização de layout — os valores exibidos são ilustrativos até que o relatório financeiro do backend esteja disponível."/>
 
             <div className={styles.grade}>
-                <CartaoMetrica icone={<ArrowUpCircle size={20} strokeWidth={1.5}/>} valor="R$ 14.800"
-                               rotulo="Receita no mês"/>
-                <CartaoMetrica icone={<ArrowDownCircle size={20} strokeWidth={1.5}/>} valor="R$ 8.600"
-                               rotulo="Despesas no mês"/>
-                <CartaoMetrica icone={<Scale size={20} strokeWidth={1.5}/>} valor="R$ 6.200" rotulo="Saldo líquido"/>
-                <CartaoMetrica icone={<Wallet size={20} strokeWidth={1.5}/>} valor="R$ 2.350"
-                               rotulo="A receber em atraso" tom="aviso"/>
+                <CartaoMetrica
+                    icone={<ArrowUpCircle size={20} strokeWidth={1.5}/>}
+                    valor="R$ 14.800"
+                    rotulo="Receita no mês"
+                />
+                <CartaoMetrica
+                    icone={<ArrowDownCircle size={20} strokeWidth={1.5}/>}
+                    valor="R$ 8.600"
+                    rotulo="Despesas no mês"
+                />
+                <CartaoMetrica
+                    icone={<Scale size={20} strokeWidth={1.5}/>}
+                    valor="R$ 6.200"
+                    rotulo="Saldo líquido"
+                />
+                <CartaoMetrica
+                    icone={<Wallet size={20} strokeWidth={1.5}/>}
+                    valor="R$ 2.350"
+                    rotulo="A receber em atraso"
+                    tom="aviso"
+                />
             </div>
 
             <Card titulo="Saldo líquido mensal">

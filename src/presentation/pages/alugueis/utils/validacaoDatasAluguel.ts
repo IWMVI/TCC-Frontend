@@ -11,17 +11,15 @@ export function normalizarPeriodosAlugados(periodos: PeriodoAlugado[]): PeriodoA
 export function periodosConflitam(
   dataRetirada: string,
   dataDevolucao: string,
-  periodos: PeriodoAlugado[],
+  periodos: PeriodoAlugado[]
 ): boolean {
   return periodos.some(
-    (periodo) => dataRetirada <= periodo.dataDevolucao && dataDevolucao >= periodo.dataRetirada,
+      (periodo) => dataRetirada <= periodo.dataDevolucao && dataDevolucao >= periodo.dataRetirada
   );
 }
 
 export function dataDentroDePeriodoReservado(data: string, periodos: PeriodoAlugado[]): boolean {
-  return periodos.some(
-    (periodo) => data >= periodo.dataRetirada && data <= periodo.dataDevolucao,
-  );
+    return periodos.some((periodo) => data >= periodo.dataRetirada && data <= periodo.dataDevolucao);
 }
 
 export function dataRetiradaIndisponivel(data: string, periodos: PeriodoAlugado[]): boolean {
@@ -31,7 +29,7 @@ export function dataRetiradaIndisponivel(data: string, periodos: PeriodoAlugado[
 export function dataDevolucaoComConflitoReserva(
   dataRetirada: string,
   dataDevolucao: string,
-  periodos: PeriodoAlugado[],
+  periodos: PeriodoAlugado[]
 ): boolean {
   if (!dataRetirada || !dataDevolucao) {
     return false;
@@ -42,7 +40,7 @@ export function dataDevolucaoComConflitoReserva(
 export function dataDevolucaoIndisponivel(
   dataRetirada: string,
   dataDevolucao: string,
-  periodos: PeriodoAlugado[],
+  periodos: PeriodoAlugado[]
 ): boolean {
   if (!dataRetirada || !dataDevolucao) {
     return false;
@@ -65,23 +63,20 @@ export function diaSeguinte(dataIso: string): string {
 export function filtrarPeriodoDoAluguelAtual(
   periodos: PeriodoAlugado[],
   dataRetiradaAtual?: string,
-  dataDevolucaoAtual?: string,
+  dataDevolucaoAtual?: string
 ): PeriodoAlugado[] {
   if (!dataRetiradaAtual || !dataDevolucaoAtual) {
     return periodos;
   }
   return periodos.filter(
     (periodo) =>
-      !(
-        periodo.dataRetirada === dataRetiradaAtual &&
-        periodo.dataDevolucao === dataDevolucaoAtual
-      ),
+        !(periodo.dataRetirada === dataRetiradaAtual && periodo.dataDevolucao === dataDevolucaoAtual)
   );
 }
 
 export async function buscarPeriodosOcupadosDosTrajes(
   trajeIds: number[],
-  buscarPeriodos: (trajeId: number) => Promise<PeriodoAlugado[]>,
+  buscarPeriodos: (trajeId: number) => Promise<PeriodoAlugado[]>
 ): Promise<PeriodoAlugado[]> {
   if (trajeIds.length === 0) {
     return [];
@@ -89,6 +84,6 @@ export async function buscarPeriodosOcupadosDosTrajes(
 
   const resultados = await Promise.allSettled(trajeIds.map((id) => buscarPeriodos(id)));
   return resultados.flatMap((resultado) =>
-    resultado.status === 'fulfilled' ? normalizarPeriodosAlugados(resultado.value) : [],
+      resultado.status === 'fulfilled' ? normalizarPeriodosAlugados(resultado.value) : []
   );
 }

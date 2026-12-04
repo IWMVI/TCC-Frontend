@@ -1,45 +1,33 @@
-import {criarAluguelUseCase} from '@presentation/dependencies/alugueis';
-import {trajeRepository as trajeRepositorio} from '@presentation/dependencies/trajes';
+import {aluguelRepository} from '@presentation/dependencies/alugueis';
 import {Botao, Card} from '@/presentation/components';
 import {DetalhesAluguel} from '@/presentation/pages/alugueis/realizar/components/DetalhesAluguel';
 import {SelecionadorCliente} from '@/presentation/pages/alugueis/realizar/components/SelecionadorCliente';
 import {SelecionadorTraje} from '@/presentation/pages/alugueis/realizar/components/SelecionadorTraje';
 import styles from '@/presentation/pages/alugueis/realizar/RealizarAluguel.module.css';
+import {converterMoedaBrParaNumero} from '@/presentation/utils/formatacoes';
 import {
-  converterMoedaBrParaNumero,
-  formatarMoedaBrPartindoDeDigitos,
-  formatarNumeroParaMoedaBr,
-} from '@/presentation/utils/formatacoes';
-import {AluguelItemRequest, AluguelRequest, ClienteResponse, TipoOcasiao, Traje} from '@domain/entidades';
-import {usePeriodosOcupadosTrajes} from '@/presentation/pages/alugueis/hooks/usePeriodosOcupadosTrajes';
-import {
-  dataDevolucaoComConflitoReserva,
-  dataDevolucaoIndisponivel,
-  periodosConflitam,
-} from '@/presentation/pages/alugueis/utils/validacaoDatasAluguel';
-import {useCallback, useEffect, useState} from 'react';
+  AluguelItemRequest,
+  AluguelRequest,
+  ClienteResponse,
+  TipoOcasiao,
+  validarDadosCriacaoAluguel,
+} from '@domain/entidades';
+import {useFormularioItensAluguel} from '@/presentation/pages/alugueis/hooks/useFormularioItensAluguel';
+import {periodosConflitam} from '@/presentation/pages/alugueis/utils/validacaoDatasAluguel';
+import {useEffect, useState} from 'react';
 import {Alert} from 'react-bootstrap';
 import {useNavigate} from 'react-router-dom';
-
-interface ItemSelecionado {
-  trajeId: number;
-  traje: Traje;
-}
 
 export function RealizarAluguel() {
   const navigate = useNavigate();
   const [clienteSelecionado, setClienteSelecionado] = useState<ClienteResponse | null>(null);
-  const [itensSelecionados, setItensSelecionados] = useState<ItemSelecionado[]>([]);
-  const [dataRetirada, setDataRetirada] = useState('');
-  const [dataDevolucao, setDataDevolucao] = useState('');
   const [observacoes, setObservacoes] = useState('');
   const [ocasiao, setOcasiao] = useState<TipoOcasiao | ''>('');
-  const [valorDesconto, setValorDesconto] = useState('0,00');
 
   const [estaEnviando, setEstaEnviando] = useState(false);
   const [alertaSucesso, setAlertaSucesso] = useState(false);
   const [alertaErro, setAlertaErro] = useState<string | null>(null);
-    const [tentouEnviar, setTentouEnviar] = useState(false);
+  const [tentouEnviar, setTentouEnviar] = useState(false);
 
   useEffect(() => {
     if (alertaErro && !alertaSucesso) {
@@ -48,79 +36,30 @@ export function RealizarAluguel() {
     }
   }, [alertaErro, alertaSucesso]);
 
-  const calcularSubtotal = useCallback(() => {
-    return itensSelecionados.reduce((total, item) => total + (item.traje.preco || 0), 0);
-  }, [itensSelecionados]);
+  const {
+    itensSelecionados,
+    dataRetirada,
+    dataDevolucao,
+    valorDesconto,
+    periodosOcupados,
+    carregandoPeriodos,
+    calcularSubtotal,
+    adicionarTraje,
+    removerTraje,
+    handleDataRetiradaChange,
+    handleDataDevolucaoChange,
+    handleValorDescontoChange,
+  } = useFormularioItensAluguel();
 
   const descontoNumerico = converterMoedaBrParaNumero(valorDesconto);
-  const trajeIds = itensSelecionados.map((item) => item.trajeId);
-  const { periodosOcupados, estaCarregando: carregandoPeriodos } = usePeriodosOcupadosTrajes({
-    trajeIds,
-    trajeRepository: trajeRepositorio,
-  });
 
   function voltarParaInicial() {
     setAlertaSucesso(false);
     navigate('/alugueis');
   }
 
-	function adicionarTraje(traje: Traje) {
-		if (!traje.id) {
-			return;
-		}
-		
-		const trajeId = traje.id;
-		
-		setItensSelecionados((estadoAtual) => {
-			if (estadoAtual.some((item) => item.trajeId === trajeId)) {
-				return estadoAtual;
-			}
-			
-			return [
-				...estadoAtual,
-				{
-					trajeId,
-					traje,
-				},
-			];
-		});
-  }
-
-  function removerTraje(index: number) {
-	  setItensSelecionados((estadoAtual) => estadoAtual.filter((_, i) => i !== index));
-  }
-
-  function handleDataRetiradaChange(novaData: string) {
-    setDataRetirada(novaData);
-    if (
-      dataDevolucao &&
-      (dataDevolucao <= novaData ||
-        dataDevolucaoIndisponivel(novaData, dataDevolucao, periodosOcupados))
-    ) {
-      setDataDevolucao('');
-    }
-  }
-
-  function handleDataDevolucaoChange(novaData: string) {
-    if (dataRetirada && novaData <= dataRetirada) {
-      return;
-    }
-    if (dataRetirada && dataDevolucaoComConflitoReserva(dataRetirada, novaData, periodosOcupados)) {
-      return;
-    }
-    setDataDevolucao(novaData);
-  }
-
-  function handleValorDescontoChange(valor: string) {
-    const descontoFormatado = formatarMoedaBrPartindoDeDigitos(valor);
-    const descontoDigitado = converterMoedaBrParaNumero(descontoFormatado);
-    const subtotalAtual = calcularSubtotal();
-    const descontoFinal = Math.min(descontoDigitado, subtotalAtual);
-    setValorDesconto(formatarNumeroParaMoedaBr(descontoFinal));
-  }
-
   async function handleRealizarAluguel() {
-      setTentouEnviar(true);
+    setTentouEnviar(true);
     setAlertaErro(null);
 
     if (!clienteSelecionado) {
@@ -175,7 +114,8 @@ export function RealizarAluguel() {
         itens,
       };
 
-      await criarAluguelUseCase.executar(dados);
+      validarDadosCriacaoAluguel(dados);
+      await aluguelRepository.criar(dados);
       setAlertaSucesso(true);
       setTimeout(() => voltarParaInicial(), 2500);
     } catch (erro) {
@@ -225,11 +165,13 @@ export function RealizarAluguel() {
       <main className={styles.container}>
         <div className={styles.selecoes}>
           <div className={styles.secaoCliente}>
-              <Card>
-                  <div className={styles.etapaCabecalho}>
-                      <span className={styles.numeroEtapa} aria-hidden="true">1</span>
-                      <h2>Cliente</h2>
-                  </div>
+            <Card>
+              <div className={styles.etapaCabecalho}>
+                <span className={styles.numeroEtapa} aria-hidden="true">
+                  1
+                </span>
+                <h2>Cliente</h2>
+              </div>
               <SelecionadorCliente
                 clienteSelecionado={clienteSelecionado}
                 onClienteChange={setClienteSelecionado}
@@ -239,11 +181,13 @@ export function RealizarAluguel() {
           </div>
 
           <div className={styles.secaoTraje}>
-              <Card className={styles.cardTrajes}>
-                  <div className={styles.etapaCabecalho}>
-                      <span className={styles.numeroEtapa} aria-hidden="true">2</span>
-                      <h2>Trajes</h2>
-                  </div>
+            <Card className={styles.cardTrajes}>
+              <div className={styles.etapaCabecalho}>
+                <span className={styles.numeroEtapa} aria-hidden="true">
+                  2
+                </span>
+                <h2>Trajes</h2>
+              </div>
               <SelecionadorTraje
                 itensSelecionados={itensSelecionados}
                 onAdicionarTraje={adicionarTraje}
@@ -254,11 +198,13 @@ export function RealizarAluguel() {
           </div>
         </div>
 
-          <Card className={styles.detalhes}>
-              <div className={styles.etapaCabecalho}>
-                  <span className={styles.numeroEtapa} aria-hidden="true">3</span>
-                  <h2>Detalhes do Aluguel</h2>
-              </div>
+        <Card className={styles.detalhes}>
+          <div className={styles.etapaCabecalho}>
+            <span className={styles.numeroEtapa} aria-hidden="true">
+              3
+            </span>
+            <h2>Detalhes do Aluguel</h2>
+          </div>
           <DetalhesAluguel
             dataRetirada={dataRetirada}
             dataDevolucao={dataDevolucao}
@@ -278,14 +224,14 @@ export function RealizarAluguel() {
         </Card>
       </main>
 
-        <div className={styles.acoes}>
-            <Botao tipo="primario" onClick={handleRealizarAluguel} disabled={estaEnviando}>
-                {estaEnviando ? 'Processando...' : 'Realizar Aluguel'}
-            </Botao>
-            <Botao tipo="secundario" onClick={() => navigate('/alugueis')} disabled={estaEnviando}>
-                Cancelar
-            </Botao>
-        </div>
+      <div className={styles.acoes}>
+        <Botao tipo="primario" onClick={handleRealizarAluguel} disabled={estaEnviando}>
+          {estaEnviando ? 'Processando...' : 'Realizar Aluguel'}
+        </Botao>
+        <Botao tipo="secundario" onClick={() => navigate('/alugueis')} disabled={estaEnviando}>
+          Cancelar
+        </Botao>
+      </div>
     </div>
   );
 }

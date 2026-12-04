@@ -8,7 +8,7 @@ const originalWarn = console.warn;
 beforeAll(() => {
   jest.spyOn(console, 'warn').mockImplementation((...args: unknown[]) => {
     const warningString = String(args[0] || '');
-    
+
     // Filtrar apenas avisos específicos do React Router v7
     if (
       warningString.includes('React Router') &&
@@ -18,7 +18,7 @@ beforeAll(() => {
     ) {
       return; // Suprimir apenas este aviso
     }
-    
+
     // Permitir todos os outros avisos
     originalWarn(...args);
   });

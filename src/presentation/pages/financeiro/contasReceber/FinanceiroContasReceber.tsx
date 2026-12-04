@@ -18,7 +18,7 @@ const CONTAS_MOCK: ContaReceber[] = [
         referencia: 'Aluguel #104',
         vencimento: '08/12/2026',
         valor: 'R$ 450,00',
-        status: 'Pendente'
+        status: 'Pendente',
     },
     {
         id: 2,
@@ -26,7 +26,7 @@ const CONTAS_MOCK: ContaReceber[] = [
         referencia: 'Aluguel #098',
         vencimento: '22/11/2026',
         valor: 'R$ 680,00',
-        status: 'Atrasado'
+        status: 'Atrasado',
     },
     {
         id: 3,
@@ -34,7 +34,7 @@ const CONTAS_MOCK: ContaReceber[] = [
         referencia: 'Aluguel #091',
         vencimento: '02/11/2026',
         valor: 'R$ 320,00',
-        status: 'Recebido'
+        status: 'Recebido',
     },
 ];
 

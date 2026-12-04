@@ -24,7 +24,8 @@ export function Paginacao({
   const totalPaginasEfetivo = Math.max(totalPaginas, 1);
   const paginaAtualSegura = Math.min(Math.max(paginaAtual, 0), totalPaginasEfetivo - 1);
   const inicio = totalRegistros === 0 ? 0 : paginaAtualSegura * tamanhoPagina + 1;
-  const fim = totalRegistros === 0 ? 0 : Math.min((paginaAtualSegura + 1) * tamanhoPagina, totalRegistros);
+  const fim =
+      totalRegistros === 0 ? 0 : Math.min((paginaAtualSegura + 1) * tamanhoPagina, totalRegistros);
 
   function gerarNumerosPagina(): (number | string)[] {
     const numeros: (number | string)[] = [];
@@ -115,7 +116,7 @@ export function Paginacao({
             <span key={index} className={styles.paginacao__botao}>
               {num}
             </span>
-          ),
+          )
         )}
 
         <button

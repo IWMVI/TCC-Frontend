@@ -1,4 +1,4 @@
-import {criarClienteUseCase} from '@presentation/dependencies/clientes';
+import {clienteRepository} from '@presentation/dependencies/clientes';
 import {FormularioCliente} from '@/presentation/pages/clientes/components';
 import {ClienteRequest, ClienteResponse} from '@domain/entidades';
 import {useEffect, useState} from 'react';
@@ -19,17 +19,17 @@ export function CriarCliente({
   const navigate = useNavigate();
   const [estaEnviando, setEstaEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-	const [alertaSucesso, setAlertaSucesso] = useState(false);
-	
-	useEffect(() => {
-		if (erro) {
-			const timer = setTimeout(() => setErro(null), 5000);
-			return () => clearTimeout(timer);
-		}
-	}, [erro]);
+    const [alertaSucesso, setAlertaSucesso] = useState(false);
+
+    useEffect(() => {
+        if (erro) {
+            const timer = setTimeout(() => setErro(null), 5000);
+            return () => clearTimeout(timer);
+        }
+    }, [erro]);
 
   function irParaLista() {
-	  setAlertaSucesso(false);
+      setAlertaSucesso(false);
     if (modoModal && onCancelar) {
       onCancelar();
       return;
@@ -37,23 +37,23 @@ export function CriarCliente({
 
     navigate('/clientes/listar');
   }
-	
-	async function handleSubmit(dados: ClienteRequest): Promise<number | undefined> {
+
+    async function handleSubmit(dados: ClienteRequest): Promise<number | undefined> {
     setErro(null);
     setEstaEnviando(true);
     try {
-      const criado = await criarClienteUseCase.executar(dados);
+        const criado = await clienteRepository.criar(dados);
       if (modoModal) {
         onCadastroSucesso?.(criado);
         return criado.id;
       }
-		
-		setAlertaSucesso(true);
-		setTimeout(() => irParaLista(), 2500);
+
+        setAlertaSucesso(true);
+        setTimeout(() => irParaLista(), 2500);
       return criado.id;
-	} catch {
-		setErro('Não foi possível criar o cliente. Verifique os dados e tente novamente.');
-		setAlertaSucesso(false);
+    } catch {
+        setErro('Não foi possível criar o cliente. Verifique os dados e tente novamente.');
+        setAlertaSucesso(false);
     } finally {
       setEstaEnviando(false);
     }
@@ -61,31 +61,31 @@ export function CriarCliente({
 
   return (
     <>
-		{alertaSucesso && (
-			<Alert
-				variant="success"
-			    onClose={irParaLista}
-			    dismissible
-			    className="alerta-auto"
-			    style={{position: 'fixed', top: '1rem', right: '1rem', zIndex: 9999, minWidth: '300px'}}
-			>
-				<Alert.Heading>Cliente criado!</Alert.Heading>
-				<p>Redirecionando para a lista de clientes...</p>
-			</Alert>
-		)}
-		
-		{erro && !alertaSucesso && (
-			<Alert
-				variant="danger"
-			    onClose={() => setErro(null)}
-			    dismissible
-			    className="alerta-auto"
-			    style={{position: 'fixed', top: '1rem', right: '1rem', zIndex: 9999, minWidth: '300px'}}
-			>
-				<Alert.Heading>Falha ao criar cliente</Alert.Heading>
-				<p>{erro}</p>
-			</Alert>
-		)}
+        {alertaSucesso && (
+            <Alert
+                variant="success"
+                onClose={irParaLista}
+                dismissible
+                className="alerta-auto"
+                style={{position: 'fixed', top: '1rem', right: '1rem', zIndex: 9999, minWidth: '300px'}}
+            >
+                <Alert.Heading>Cliente criado!</Alert.Heading>
+                <p>Redirecionando para a lista de clientes...</p>
+            </Alert>
+        )}
+
+        {erro && !alertaSucesso && (
+            <Alert
+                variant="danger"
+                onClose={() => setErro(null)}
+                dismissible
+                className="alerta-auto"
+                style={{position: 'fixed', top: '1rem', right: '1rem', zIndex: 9999, minWidth: '300px'}}
+            >
+                <Alert.Heading>Falha ao criar cliente</Alert.Heading>
+                <p>{erro}</p>
+            </Alert>
+        )}
 
       <FormularioCliente
         titulo="Cadastrar Novo Cliente"

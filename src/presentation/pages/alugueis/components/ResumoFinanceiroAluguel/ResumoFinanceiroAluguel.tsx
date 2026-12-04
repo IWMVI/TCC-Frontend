@@ -1,5 +1,5 @@
 import styles
-  from '@/presentation/pages/alugueis/components/ResumoFinanceiroAluguel/ResumoFinanceiroAluguel.module.css';
+    from '@/presentation/pages/alugueis/components/ResumoFinanceiroAluguel/ResumoFinanceiroAluguel.module.css';
 import {ResumoFinanceiro} from '@/presentation/pages/alugueis/utils/resumoFinanceiro';
 import {formatarNumeroParaMoedaBr} from '@/presentation/utils/formatacoes';
 
@@ -14,8 +14,7 @@ export function ResumoFinanceiroAluguel({
   titulo = 'Resumo Financeiro',
   variante = 'padrao',
 }: Readonly<Props>) {
-  const classeContainer =
-    variante === 'modal' ? styles.resumoModal : styles.resumoPadrao;
+    const classeContainer = variante === 'modal' ? styles.resumoModal : styles.resumoPadrao;
 
   return (
     <section className={classeContainer}>

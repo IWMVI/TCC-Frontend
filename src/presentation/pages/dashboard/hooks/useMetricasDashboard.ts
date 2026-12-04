@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
-import {clienteRepositorio} from '@presentation/dependencies/clientes';
+import {clienteRepository} from '@presentation/dependencies/clientes';
 import {trajeRepository as trajeRepositorio} from '@presentation/dependencies/trajes';
-import {aluguelRepositorio} from '@presentation/dependencies/alugueis';
+import {aluguelRepository} from '@presentation/dependencies/alugueis';
 import {StatusAluguel} from '@domain/entidades';
 
 export interface MetricasDashboard {
@@ -33,11 +33,11 @@ export function useMetricasDashboard() {
             setErro(null);
             try {
                 const [clientes, trajes, trajesDisponiveis, ativos, atraso] = await Promise.all([
-                    clienteRepositorio.listar(undefined, 0, 1),
+                    clienteRepository.listar(undefined, 0, 1),
                     trajeRepositorio.listar(undefined, 0, 1),
                     trajeRepositorio.listar(undefined, 0, 1, 'DISPONIVEL'),
-                    aluguelRepositorio.listarComFiltros({status: StatusAluguel.ATIVO}, 0, 1),
-                    aluguelRepositorio.listarComFiltros({status: StatusAluguel.ATRASO}, 0, 1),
+                    aluguelRepository.listarComFiltros({status: StatusAluguel.ATIVO}, 0, 1),
+                    aluguelRepository.listarComFiltros({status: StatusAluguel.ATRASO}, 0, 1),
                 ]);
 
                 if (cancelado) return;

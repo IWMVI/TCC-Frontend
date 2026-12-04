@@ -1,28 +1,11 @@
 import {enumApiRepository, TrajeApiRepository} from '@infrastructure/api';
-import {ITrajeRepository} from '@domain/interfaces';
-import {ListarTrajesUseCase} from '@application/trajes/ListarTrajesUseCase';
-import {BuscarTrajePorIdUseCase} from '@application/trajes/BuscarTrajePorIdUseCase';
-import {CriarTrajeUseCase} from '@application/trajes/CriarTrajeUseCase';
-import {AtualizarTrajeUseCase} from '@application/trajes/AtualizarTrajeUseCase';
-import {DeletarTrajeUseCase} from '@application/trajes/DeletarTrajeUseCase';
+import {IEnumRepository, ITrajeImagemRepository, ITrajeRepository} from '@domain/interfaces';
 
 const trajeRepository: ITrajeRepository = new TrajeApiRepository();
-export {enumApiRepository};
+const enumRepository: IEnumRepository = enumApiRepository;
+const trajeImagemRepository: ITrajeImagemRepository = trajeRepository;
 
-const listarTrajesUseCase = new ListarTrajesUseCase(trajeRepository);
-const buscarTrajePorIdUseCase = new BuscarTrajePorIdUseCase(trajeRepository);
-const criarTrajeUseCase = new CriarTrajeUseCase(trajeRepository);
-const atualizarTrajeUseCase = new AtualizarTrajeUseCase(trajeRepository);
-const deletarTrajeUseCase = new DeletarTrajeUseCase(trajeRepository);
-
-export {
-  trajeRepository,
-  listarTrajesUseCase,
-  buscarTrajePorIdUseCase,
-  criarTrajeUseCase,
-  atualizarTrajeUseCase,
-  deletarTrajeUseCase,
-};
+export {trajeRepository, trajeImagemRepository, enumRepository};
 
 export const TRAJE_CONSTANTS = {
   TAMANHO_PAGINA_PADRAO: 10,

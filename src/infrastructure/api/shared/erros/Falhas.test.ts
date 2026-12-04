@@ -75,4 +75,3 @@ describe('FalhaConexao', () => {
     expect(erro.name).toBe('FalhaConexao');
   });
 });
-

@@ -1,21 +1,20 @@
 import {isAxiosError} from 'axios';
 import {FalhaConexao, FalhaRequisicao} from '@infrastructure/api/shared/erros';
 
-import {RecursoNaoEncontrado} from '@domain/erros';
-
-export function tratarErroApi(erro: unknown): never {
+/**
+ * Traduz um erro de chamada HTTP (axios) para um erro de domínio.
+ * Centraliza a política de tradução usada por todos os repositórios de API,
+ * que continuam responsáveis por mapear 404 para `RecursoNaoEncontrado`
+ * com o nome do recurso específico antes de chegar aqui.
+ */
+export function traduzirErroApi(erro: unknown, mensagemPadrao: string): Error {
   if (isAxiosError(erro)) {
     if (!erro.response) {
-      throw new FalhaConexao();
+      return new FalhaConexao(mensagemPadrao);
     }
-    const mensagem =
-      (erro.response.data as { message?: string })?.message ??
-      'Erro ao processar requisição';
-    if (erro.response.status === 404) {
-      throw new RecursoNaoEncontrado('Recurso', 0);
-    }
-    throw new FalhaRequisicao(mensagem, erro.response.status);
+    const dados = erro.response.data as Record<string, unknown> | undefined;
+    const detalhes = (dados?.message as string) || (dados?.erro as string) || erro.message;
+    return new FalhaRequisicao(`${mensagemPadrao}: ${detalhes}`, erro.response.status);
   }
-  throw erro;
+  return new FalhaRequisicao(mensagemPadrao);
 }
-

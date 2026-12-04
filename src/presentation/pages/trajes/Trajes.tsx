@@ -1,5 +1,5 @@
-import {PackagePlus, Shirt} from 'lucide-react';
 import {TRAJE_CONSTANTS} from '@presentation/dependencies/trajes';
+import {PackagePlus, Shirt} from 'lucide-react';
 import {PaginaNavegacao} from '@/presentation/components/layout/PaginaNavegacao';
 import styles from '@/presentation/pages/trajes/Trajes.module.css';
 

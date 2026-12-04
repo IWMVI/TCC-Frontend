@@ -90,7 +90,9 @@ describe('TrajeApiRepository', () => {
   describe('listar', () => {
     it('deve listar trajes com paginação quando sucesso', async () => {
       const mockGet = jest.fn().mockResolvedValue({ data: mockPaginacao });
-      (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = { get: mockGet } as unknown as AxiosInstance;
+        (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = {
+            get: mockGet,
+        } as unknown as AxiosInstance;
 
       const resultado = await repositorio.listar(undefined, 0, 10);
 
@@ -102,7 +104,9 @@ describe('TrajeApiRepository', () => {
 
     it('deve incluir termo de busca quando fornecido', async () => {
       const mockGet = jest.fn().mockResolvedValue({ data: mockPaginacao });
-      (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = { get: mockGet } as unknown as AxiosInstance;
+        (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = {
+            get: mockGet,
+        } as unknown as AxiosInstance;
 
       await repositorio.listar('Formal', 0, 10);
 
@@ -113,14 +117,18 @@ describe('TrajeApiRepository', () => {
 
     it('deve lançar FalhaConexão quando não houver conexão', async () => {
       const mockGet = jest.fn().mockRejectedValue(criarAxiosErrorNetwork());
-      (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = { get: mockGet } as unknown as AxiosInstance;
+        (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = {
+            get: mockGet,
+        } as unknown as AxiosInstance;
 
       await expect(repositorio.listar()).rejects.toThrow(FalhaConexao);
     });
 
     it('deve lançar FalhaRequisicao quando erro HTTP', async () => {
       const mockGet = jest.fn().mockRejectedValue(criarAxiosError500());
-      (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = { get: mockGet } as unknown as AxiosInstance;
+        (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = {
+            get: mockGet,
+        } as unknown as AxiosInstance;
 
       await expect(repositorio.listar()).rejects.toThrow(FalhaRequisicao);
     });
@@ -129,7 +137,9 @@ describe('TrajeApiRepository', () => {
   describe('listarTodos', () => {
     it('deve listar todos os trajes quando sucesso', async () => {
       const mockGet = jest.fn().mockResolvedValue({ data: [mockTrajeResponse] });
-      (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = { get: mockGet } as unknown as AxiosInstance;
+        (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = {
+            get: mockGet,
+        } as unknown as AxiosInstance;
 
       const resultado = await repositorio.listarTodos();
 
@@ -139,7 +149,9 @@ describe('TrajeApiRepository', () => {
 
     it('deve lançar FalhaConexão quando não houver conexão', async () => {
       const mockGet = jest.fn().mockRejectedValue(criarAxiosErrorNetwork());
-      (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = { get: mockGet } as unknown as AxiosInstance;
+        (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = {
+            get: mockGet,
+        } as unknown as AxiosInstance;
 
       await expect(repositorio.listarTodos()).rejects.toThrow(FalhaConexao);
     });
@@ -148,7 +160,9 @@ describe('TrajeApiRepository', () => {
   describe('buscarPorId', () => {
     it('deve buscar traje por id quando existir', async () => {
       const mockGet = jest.fn().mockResolvedValue({ data: mockTrajeResponse });
-      (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = { get: mockGet } as unknown as AxiosInstance;
+        (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = {
+            get: mockGet,
+        } as unknown as AxiosInstance;
 
       const resultado = await repositorio.buscarPorId(1);
 
@@ -158,14 +172,18 @@ describe('TrajeApiRepository', () => {
 
     it('deve lançar RecursoNaoEncontrado quando não existir', async () => {
       const mockGet = jest.fn().mockRejectedValue(criarAxiosError404());
-      (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = { get: mockGet } as unknown as AxiosInstance;
+        (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = {
+            get: mockGet,
+        } as unknown as AxiosInstance;
 
       await expect(repositorio.buscarPorId(999)).rejects.toThrow(RecursoNaoEncontrado);
     });
 
     it('deve lançar FalhaConexão quando não houver conexão', async () => {
       const mockGet = jest.fn().mockRejectedValue(criarAxiosErrorNetwork());
-      (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = { get: mockGet } as unknown as AxiosInstance;
+        (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = {
+            get: mockGet,
+        } as unknown as AxiosInstance;
 
       await expect(repositorio.buscarPorId(1)).rejects.toThrow(FalhaConexao);
     });
@@ -188,7 +206,9 @@ describe('TrajeApiRepository', () => {
 
     it('deve criar traje quando dados forem válidos', async () => {
       const mockPost = jest.fn().mockResolvedValue({ data: mockTrajeResponse });
-      (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = { post: mockPost } as unknown as AxiosInstance;
+        (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = {
+            post: mockPost,
+        } as unknown as AxiosInstance;
 
       const resultado = await repositorio.criar(mockTrajeRequest);
 
@@ -198,7 +218,9 @@ describe('TrajeApiRepository', () => {
 
     it('deve lançar FalhaRequisicao quando erro HTTP', async () => {
       const mockPost = jest.fn().mockRejectedValue(criarAxiosError500());
-      (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = { post: mockPost } as unknown as AxiosInstance;
+        (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = {
+            post: mockPost,
+        } as unknown as AxiosInstance;
 
       await expect(repositorio.criar(mockTrajeRequest)).rejects.toThrow(FalhaRequisicao);
     });
@@ -221,7 +243,9 @@ describe('TrajeApiRepository', () => {
 
     it('deve atualizar traje quando dados forem válidos', async () => {
       const mockPut = jest.fn().mockResolvedValue({ data: mockTrajeResponse });
-      (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = { put: mockPut } as unknown as AxiosInstance;
+        (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = {
+            put: mockPut,
+        } as unknown as AxiosInstance;
 
       const resultado = await repositorio.atualizar(1, mockTrajeRequest);
 
@@ -231,16 +255,22 @@ describe('TrajeApiRepository', () => {
 
     it('deve lançar RecursoNaoEncontrado quando não existir', async () => {
       const mockPut = jest.fn().mockRejectedValue(criarAxiosError404());
-      (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = { put: mockPut } as unknown as AxiosInstance;
+        (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = {
+            put: mockPut,
+        } as unknown as AxiosInstance;
 
-      await expect(repositorio.atualizar(999, mockTrajeRequest)).rejects.toThrow(RecursoNaoEncontrado);
+        await expect(repositorio.atualizar(999, mockTrajeRequest)).rejects.toThrow(
+            RecursoNaoEncontrado
+        );
     });
   });
 
   describe('deletar', () => {
     it('deve deletar traje quando id for válido', async () => {
       const mockDelete = jest.fn().mockResolvedValue({});
-      (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = { delete: mockDelete } as unknown as AxiosInstance;
+        (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = {
+            delete: mockDelete,
+        } as unknown as AxiosInstance;
 
       await expect(repositorio.deletar(1)).resolves.toBeUndefined();
       expect(mockDelete).toHaveBeenCalledWith('/trajes/1');
@@ -248,7 +278,9 @@ describe('TrajeApiRepository', () => {
 
     it('deve lançar RecursoNaoEncontrado quando não existir', async () => {
       const mockDelete = jest.fn().mockRejectedValue(criarAxiosError404());
-      (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = { delete: mockDelete } as unknown as AxiosInstance;
+        (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = {
+            delete: mockDelete,
+        } as unknown as AxiosInstance;
 
       await expect(repositorio.deletar(999)).rejects.toThrow(RecursoNaoEncontrado);
     });
@@ -256,21 +288,31 @@ describe('TrajeApiRepository', () => {
 
   describe('atualizarImagem', () => {
     it('deve atualizar imagem do traje', async () => {
-      const mockPost = jest.fn().mockResolvedValue({ data: { imagemUrl: 'http://exemplo.com/imagem.jpg' } });
-      (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = { post: mockPost } as unknown as AxiosInstance;
+        const mockPost = jest
+            .fn()
+            .mockResolvedValue({data: {imagemUrl: 'http://exemplo.com/imagem.jpg'}});
+        (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = {
+            post: mockPost,
+        } as unknown as AxiosInstance;
 
       const file = new File(['conteudo'], 'imagem.jpg', { type: 'image/jpeg' });
       const resultado = await repositorio.atualizarImagem(1, file);
 
       expect(resultado).toBe('http://exemplo.com/imagem.jpg');
-      expect(mockPost).toHaveBeenCalledWith('/trajes/imagem', expect.any(FormData), expect.any(Object));
+        expect(mockPost).toHaveBeenCalledWith(
+            '/trajes/imagem',
+            expect.any(FormData),
+            expect.any(Object)
+        );
     });
   });
 
   describe('removerImagem', () => {
     it('deve remover imagem do traje', async () => {
       const mockDelete = jest.fn().mockResolvedValue({});
-      (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = { delete: mockDelete } as unknown as AxiosInstance;
+        (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = {
+            delete: mockDelete,
+        } as unknown as AxiosInstance;
 
       await expect(repositorio.removerImagem(1)).resolves.toBeUndefined();
       expect(mockDelete).toHaveBeenCalledWith('/trajes/imagem', { params: { trajeId: 1 } });
@@ -279,8 +321,12 @@ describe('TrajeApiRepository', () => {
 
   describe('buscarImagem', () => {
     it('deve buscar imagem do traje quando existir', async () => {
-      const mockGet = jest.fn().mockResolvedValue({ data: { imagemUrl: 'http://exemplo.com/imagem.jpg' } });
-      (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = { get: mockGet } as unknown as AxiosInstance;
+        const mockGet = jest
+            .fn()
+            .mockResolvedValue({data: {imagemUrl: 'http://exemplo.com/imagem.jpg'}});
+        (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = {
+            get: mockGet,
+        } as unknown as AxiosInstance;
 
       const resultado = await repositorio.buscarImagem(1);
 
@@ -289,7 +335,9 @@ describe('TrajeApiRepository', () => {
 
     it('deve retornar null quando imagem não existir', async () => {
       const mockGet = jest.fn().mockRejectedValue(criarAxiosError404());
-      (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = { get: mockGet } as unknown as AxiosInstance;
+        (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = {
+            get: mockGet,
+        } as unknown as AxiosInstance;
 
       const resultado = await repositorio.buscarImagem(1);
 

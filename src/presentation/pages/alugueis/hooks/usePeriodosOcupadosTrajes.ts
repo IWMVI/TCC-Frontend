@@ -1,5 +1,5 @@
 import { PeriodoAlugado } from '@domain/entidades';
-import { ITrajeRepository } from '@domain/interfaces';
+import {ITrajeConsultaRepository} from '@domain/interfaces';
 import {
   buscarPeriodosOcupadosDosTrajes,
   filtrarPeriodoDoAluguelAtual,
@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 
 interface UsePeriodosOcupadosTrajesParams {
   trajeIds: number[];
-  trajeRepository: ITrajeRepository;
+    trajeRepository: ITrajeConsultaRepository;
   dataRetiradaIgnorar?: string;
   dataDevolucaoIgnorar?: string;
 }
@@ -38,11 +38,11 @@ export function usePeriodosOcupadosTrajes({
       setEstaCarregando(true);
       try {
         const periodos = await buscarPeriodosOcupadosDosTrajes(ids, (id) =>
-          trajeRepository.buscarPeriodosAlugados(id),
+            trajeRepository.buscarPeriodosAlugados(id)
         );
         if (!cancelado) {
           setPeriodosOcupados(
-            filtrarPeriodoDoAluguelAtual(periodos, dataRetiradaIgnorar, dataDevolucaoIgnorar),
+              filtrarPeriodoDoAluguelAtual(periodos, dataRetiradaIgnorar, dataDevolucaoIgnorar)
           );
         }
       } catch {

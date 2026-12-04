@@ -75,12 +75,8 @@ export function DetalhesAluguel({
               onChange={onDataRetiradaChange}
               required
               textoAjuda={errosAtivos && !dataRetirada ? 'Informe a data de retirada.' : undefined}
-              verificarDataReservada={(data) =>
-                dataRetiradaIndisponivel(data, periodosOcupados)
-              }
-              verificarDataDesabilitada={(data) =>
-                dataRetiradaIndisponivel(data, periodosOcupados)
-              }
+              verificarDataReservada={(data) => dataRetiradaIndisponivel(data, periodosOcupados)}
+              verificarDataDesabilitada={(data) => dataRetiradaIndisponivel(data, periodosOcupados)}
             />
 
             <Calendario
@@ -91,26 +87,26 @@ export function DetalhesAluguel({
               required
               min={minDataDevolucao}
               disabled={!dataRetirada}
-              textoAjuda={!dataRetirada ? (errosAtivos ? 'Informe a retirada primeiro para escolher a devolução.' : 'Escolha a data de retirada primeiro.') : errosAtivos && !dataDevolucao ? 'Informe a data de devolução.' : undefined}
+              textoAjuda={
+                  !dataRetirada
+                      ? errosAtivos
+                          ? 'Informe a retirada primeiro para escolher a devolução.'
+                          : 'Escolha a data de retirada primeiro.'
+                      : errosAtivos && !dataDevolucao
+                          ? 'Informe a data de devolução.'
+                          : undefined
+              }
               verificarDataReservada={(data) => {
                 if (!dataRetirada || data <= dataRetirada) {
                   return false;
                 }
-                return dataDevolucaoComConflitoReserva(
-                  dataRetirada,
-                  data,
-                  periodosOcupados,
-                );
+                  return dataDevolucaoComConflitoReserva(dataRetirada, data, periodosOcupados);
               }}
               verificarDataDesabilitada={(data) => {
                 if (!dataRetirada || data <= dataRetirada) {
                   return false;
                 }
-                return dataDevolucaoComConflitoReserva(
-                  dataRetirada,
-                  data,
-                  periodosOcupados,
-                );
+                  return dataDevolucaoComConflitoReserva(dataRetirada, data, periodosOcupados);
               }}
             />
 
@@ -129,7 +125,11 @@ export function DetalhesAluguel({
                   </option>
                 ))}
               </select>
-                {errosAtivos && !ocasiao && <small className={styles.erro} role="alert">Selecione a ocasião.</small>}
+                {errosAtivos && !ocasiao && (
+                    <small className={styles.erro} role="alert">
+                        Selecione a ocasião.
+                    </small>
+                )}
             </div>
 
             <div className={styles.campo}>

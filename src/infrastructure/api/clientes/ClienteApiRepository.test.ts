@@ -91,7 +91,9 @@ describe('ClienteApiRepository', () => {
   describe('listar', () => {
     it('deve listar clientes com paginação quando sucesso', async () => {
       const mockGet = jest.fn().mockResolvedValue({ data: mockPaginacao });
-      (repositorio as unknown as { clienteApi: AxiosInstance }).clienteApi = { get: mockGet } as unknown as unknown as AxiosInstance;
+      (repositorio as unknown as { clienteApi: AxiosInstance }).clienteApi = {
+        get: mockGet,
+      } as unknown as unknown as AxiosInstance;
 
       const resultado = await repositorio.listar(undefined, 0, 10);
 
@@ -121,7 +123,9 @@ describe('ClienteApiRepository', () => {
   describe('buscarPorId', () => {
     it('deve buscar cliente por ID quando existir', async () => {
       const mockGet = jest.fn().mockResolvedValue({ data: mockClienteResponse });
-      (repositorio as unknown as { clienteApi: AxiosInstance }).clienteApi = { get: mockGet } as unknown as unknown as AxiosInstance;
+      (repositorio as unknown as { clienteApi: AxiosInstance }).clienteApi = {
+        get: mockGet,
+      } as unknown as unknown as AxiosInstance;
 
       const resultado = await repositorio.buscarPorId(1);
 
@@ -156,7 +160,9 @@ describe('ClienteApiRepository', () => {
 
     it('deve criar cliente com sucesso', async () => {
       const mockPost = jest.fn().mockResolvedValue({ data: mockClienteResponse });
-      (repositorio as unknown as { clienteApi: AxiosInstance }).clienteApi = { post: mockPost } as unknown as unknown as AxiosInstance;
+      (repositorio as unknown as { clienteApi: AxiosInstance }).clienteApi = {
+        post: mockPost,
+      } as unknown as unknown as AxiosInstance;
 
       const resultado = await repositorio.criar(clienteRequest);
 
@@ -183,7 +189,9 @@ describe('ClienteApiRepository', () => {
 
     it('deve atualizar cliente com sucesso', async () => {
       const mockPut = jest.fn().mockResolvedValue({ data: mockClienteResponse });
-      (repositorio as unknown as { clienteApi: AxiosInstance }).clienteApi = { put: mockPut } as unknown as unknown as AxiosInstance;
+      (repositorio as unknown as { clienteApi: AxiosInstance }).clienteApi = {
+        put: mockPut,
+      } as unknown as unknown as AxiosInstance;
 
       const resultado = await repositorio.atualizar(1, clienteRequest);
 
@@ -206,7 +214,9 @@ describe('ClienteApiRepository', () => {
     it('deve listar todos os clientes sem paginação', async () => {
       const mockClientes: ClienteResponse[] = [mockClienteResponse];
       const mockGet = jest.fn().mockResolvedValue({ data: mockClientes });
-      (repositorio as unknown as { clienteApi: AxiosInstance }).clienteApi = { get: mockGet } as unknown as unknown as AxiosInstance;
+      (repositorio as unknown as { clienteApi: AxiosInstance }).clienteApi = {
+        get: mockGet,
+      } as unknown as unknown as AxiosInstance;
 
       const resultado = await repositorio.listarTodos();
 
@@ -239,7 +249,9 @@ describe('ClienteApiRepository', () => {
 
     it('deve criar medida feminina com sucesso', async () => {
       const mockPost = jest.fn().mockResolvedValue({});
-      (repositorio as unknown as { clienteApi: AxiosInstance }).clienteApi = { post: mockPost } as unknown as unknown as AxiosInstance;
+      (repositorio as unknown as { clienteApi: AxiosInstance }).clienteApi = {
+        post: mockPost,
+      } as unknown as unknown as AxiosInstance;
 
       await repositorio.criarMedidaFeminina(medidaFeminina);
 
@@ -269,7 +281,9 @@ describe('ClienteApiRepository', () => {
 
     it('deve criar medida masculina com sucesso', async () => {
       const mockPost = jest.fn().mockResolvedValue({});
-      (repositorio as unknown as { clienteApi: AxiosInstance }).clienteApi = { post: mockPost } as unknown as unknown as AxiosInstance;
+      (repositorio as unknown as { clienteApi: AxiosInstance }).clienteApi = {
+        post: mockPost,
+      } as unknown as unknown as AxiosInstance;
 
       await repositorio.criarMedidaMasculina(medidaMasculina);
 
@@ -306,7 +320,9 @@ describe('ClienteApiRepository', () => {
 
     it('deve buscar medidas de um cliente quando existem', async () => {
       const mockGet = jest.fn().mockResolvedValue({ data: mockMedidasFemininas });
-      (repositorio as unknown as { clienteApi: AxiosInstance }).clienteApi = { get: mockGet } as unknown as unknown as AxiosInstance;
+      (repositorio as unknown as { clienteApi: AxiosInstance }).clienteApi = {
+        get: mockGet,
+      } as unknown as unknown as AxiosInstance;
 
       const resultado = await repositorio.buscarMedidas(1);
 
@@ -316,7 +332,9 @@ describe('ClienteApiRepository', () => {
 
     it('deve retornar null quando cliente não tem medidas', async () => {
       const mockGet = jest.fn().mockResolvedValue({ data: null });
-      (repositorio as unknown as { clienteApi: AxiosInstance }).clienteApi = { get: mockGet } as unknown as unknown as AxiosInstance;
+      (repositorio as unknown as { clienteApi: AxiosInstance }).clienteApi = {
+        get: mockGet,
+      } as unknown as unknown as AxiosInstance;
 
       const resultado = await repositorio.buscarMedidas(1);
 
@@ -348,7 +366,9 @@ describe('ClienteApiRepository', () => {
 
     it('deve atualizar medida feminina com sucesso', async () => {
       const mockPut = jest.fn().mockResolvedValue({});
-      (repositorio as unknown as { clienteApi: AxiosInstance }).clienteApi = { put: mockPut } as unknown as unknown as AxiosInstance;
+      (repositorio as unknown as { clienteApi: AxiosInstance }).clienteApi = {
+        put: mockPut,
+      } as unknown as unknown as AxiosInstance;
 
       await repositorio.atualizarMedidasFeminina(medidaAtualizada, 1);
 
@@ -378,7 +398,9 @@ describe('ClienteApiRepository', () => {
 
     it('deve atualizar medida masculina com sucesso', async () => {
       const mockPut = jest.fn().mockResolvedValue({});
-      (repositorio as unknown as { clienteApi: AxiosInstance }).clienteApi = { put: mockPut } as unknown as unknown as AxiosInstance;
+      (repositorio as unknown as { clienteApi: AxiosInstance }).clienteApi = {
+        put: mockPut,
+      } as unknown as unknown as AxiosInstance;
 
       await repositorio.atualizarMedidasMasculina(medidaAtualizada, 1);
 
@@ -399,7 +421,9 @@ describe('ClienteApiRepository', () => {
   describe('deletar', () => {
     it('deve deletar cliente com sucesso', async () => {
       const mockDelete = jest.fn().mockResolvedValue({});
-      (repositorio as unknown as { clienteApi: AxiosInstance }).clienteApi = { delete: mockDelete } as unknown as unknown as AxiosInstance;
+      (repositorio as unknown as { clienteApi: AxiosInstance }).clienteApi = {
+        delete: mockDelete,
+      } as unknown as unknown as AxiosInstance;
 
       await repositorio.deletar(1);
 
@@ -415,4 +439,3 @@ describe('ClienteApiRepository', () => {
     });
   });
 });
-

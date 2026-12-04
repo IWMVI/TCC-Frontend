@@ -1,9 +1,15 @@
-import {registrarDevolucaoUseCase} from '@presentation/dependencies/alugueis';
+import {aluguelRepository} from '@presentation/dependencies/alugueis';
 import {Calendario} from '@/presentation/components';
 import {ResumoFinanceiroAluguel} from '@/presentation/pages/alugueis/components/ResumoFinanceiroAluguel';
 import styles from '@/presentation/pages/alugueis/devolver/FormularioDevolucao.module.css';
-import {calcularResumoFinanceiroDeItens, somarValorItens,} from '@/presentation/pages/alugueis/utils/resumoFinanceiro';
-import {converterMoedaBrParaNumero, formatarMoedaBrPartindoDeDigitos,} from '@/presentation/utils/formatacoes';
+import {
+  calcularResumoFinanceiroDeItens,
+  somarValorItens,
+} from '@/presentation/pages/alugueis/utils/resumoFinanceiro';
+import {
+  converterMoedaBrParaNumero,
+  formatarMoedaBrPartindoDeDigitos,
+} from '@/presentation/utils/formatacoes';
 import {CondicaoTraje, DevolucaoRequest, ItemDevolucaoRequest} from '@domain/entidades';
 import {AluguelItem} from '@domain/entidades/alugueis/Aluguel';
 import {useState} from 'react';
@@ -17,13 +23,13 @@ interface FormularioDevolucaoProps {
   onCancelar: () => void;
 }
 const OPCOES_CONDICAO: { valor: CondicaoTraje; rotulo: string }[] = [
-  { valor: CondicaoTraje.NOVO,          rotulo: 'Novo' },
-  { valor: CondicaoTraje.SEMINOVO,      rotulo: 'Seminovo' },
-  { valor: CondicaoTraje.BOM,           rotulo: 'Bom' },
-  { valor: CondicaoTraje.USADO,         rotulo: 'Usado' },
-  { valor: CondicaoTraje.AVARIADO,      rotulo: 'Avariado' },
+  {valor: CondicaoTraje.NOVO, rotulo: 'Novo'},
+  {valor: CondicaoTraje.SEMINOVO, rotulo: 'Seminovo'},
+  {valor: CondicaoTraje.BOM, rotulo: 'Bom'},
+  {valor: CondicaoTraje.USADO, rotulo: 'Usado'},
+  {valor: CondicaoTraje.AVARIADO, rotulo: 'Avariado'},
   { valor: CondicaoTraje.EM_MANUTENCAO, rotulo: 'Em Manutenção' },
-  { valor: CondicaoTraje.HIGIENIZACAO,  rotulo: 'Higienização' },
+  {valor: CondicaoTraje.HIGIENIZACAO, rotulo: 'Higienização'},
 ];
 
 export function FormularioDevolucao({
@@ -40,7 +46,7 @@ export function FormularioDevolucao({
 
   // Condição por traje: mapa trajeId -> CondicaoTraje
   const [condicoes, setCondicoes] = useState<Record<number, CondicaoTraje>>(() =>
-    Object.fromEntries(itens.map((item) => [item.trajeId, CondicaoTraje.BOM])),
+      Object.fromEntries(itens.map((item) => [item.trajeId, CondicaoTraje.BOM]))
   );
 
   const [erroDataDevolucao, setErroDataDevolucao] = useState('');
@@ -55,7 +61,7 @@ export function FormularioDevolucao({
   const resumoPreview = calcularResumoFinanceiroDeItens(
     subtotalItens > 0 ? subtotalItens : valorTotalAtual,
     valorDesconto,
-    multaNumerica,
+      multaNumerica
   );
 
   function atualizarCondicao(trajeId: number, condicao: CondicaoTraje) {
@@ -107,10 +113,12 @@ export function FormularioDevolucao({
 
     setEstaEnviando(true);
     try {
-      await registrarDevolucaoUseCase.executar(aluguelId, dados);
+      await aluguelRepository.registrarDevolucao(aluguelId, dados);
       onSucesso();
-	} catch {
-		setErroGeral('Não foi possível registrar a devolução. Tente novamente ou entre em contato com o suporte.');
+    } catch {
+      setErroGeral(
+          'Não foi possível registrar a devolução. Tente novamente ou entre em contato com o suporte.'
+      );
     } finally {
       setEstaEnviando(false);
     }
@@ -154,7 +162,10 @@ export function FormularioDevolucao({
           {itens.length > 0 && (
             <div className={styles['campo-grupo']}>
               <span className={styles['campo-label']}>
-                Condição dos Trajes <span className={styles['obrigatorio']} aria-hidden="true">*</span>
+                Condição dos Trajes{' '}
+                <span className={styles['obrigatorio']} aria-hidden="true">
+                  *
+                </span>
               </span>
               <ul className={styles['trajes-lista']}>
                 {itens.map((item) => (
@@ -167,7 +178,9 @@ export function FormularioDevolucao({
                       id={`condicao-${item.trajeId}`}
                       aria-label={`Condição do traje ${item.nomeTraje}`}
                       value={condicoes[item.trajeId] ?? ''}
-                      onChange={(e) => atualizarCondicao(item.trajeId, e.target.value as CondicaoTraje)}
+                      onChange={(e) =>
+                          atualizarCondicao(item.trajeId, e.target.value as CondicaoTraje)
+                      }
                       className={`${styles['campo-select']} ${erroCondicoes ? styles['campo-input--erro'] : ''}`}
                       disabled={estaEnviando}
                     >
@@ -188,10 +201,7 @@ export function FormularioDevolucao({
             </div>
           )}
 
-          <ResumoFinanceiroAluguel
-            resumo={resumoPreview}
-            titulo="Resumo Financeiro"
-          />
+          <ResumoFinanceiroAluguel resumo={resumoPreview} titulo="Resumo Financeiro"/>
 
           <div className={styles['campo-grupo']}>
             <label htmlFor="valorMulta" className={styles['campo-label']}>
@@ -233,9 +243,7 @@ export function FormularioDevolucao({
               placeholder="Observações sobre a devolução (opcional)"
               disabled={estaEnviando}
             />
-            <span className={styles['campo-contador']}>
-              {observacoes.length}/200
-            </span>
+            <span className={styles['campo-contador']}>{observacoes.length}/200</span>
           </div>
         </div>
 

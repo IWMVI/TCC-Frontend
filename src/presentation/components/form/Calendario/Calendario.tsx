@@ -5,20 +5,20 @@ import {formatarDataBr} from '@/presentation/utils/formatarData';
 import styles from '@/presentation/components/form/Calendario/Calendario.module.css';
 
 interface CalendarioProps {
-	id: string;
-	label: string;
-	value: string;
-	onChange: (value: string) => void;
-	placeholder?: string;
-	min?: string;
-	max?: string;
-	disabled?: boolean;
+    id: string;
+    label: string;
+    value: string;
+    onChange: (value: string) => void;
+    placeholder?: string;
+    min?: string;
+    max?: string;
+    disabled?: boolean;
     textoAjuda?: string;
-	required?: boolean;
-	permitirPassado?: boolean;
-	clearable?: boolean;
-	verificarDataDesabilitada?: (dataIso: string) => boolean;
-	verificarDataReservada?: (dataIso: string) => boolean;
+    required?: boolean;
+    permitirPassado?: boolean;
+    clearable?: boolean;
+    verificarDataDesabilitada?: (dataIso: string) => boolean;
+    verificarDataReservada?: (dataIso: string) => boolean;
 }
 
 type DiaCalendario = {
@@ -111,7 +111,7 @@ function isDateBlocked(
   date: Date,
   minDate: Date,
   maxDate: Date | null,
-  verificarDataDesabilitada?: (dataIso: string) => boolean,
+  verificarDataDesabilitada?: (dataIso: string) => boolean
 ): boolean {
   const alvo = normalizeDate(date);
   if (alvo < minDate) return true;
@@ -142,7 +142,10 @@ const MARGEM_POPOVER = 12;
 const LARGURA_MINIMA_POPOVER = 280;
 const LINHAS_MES_MAXIMAS = 6;
 
-function estimarAlturaPopover(painel: PainelCalendario, linhasMes: number = LINHAS_MES_MAXIMAS): number {
+function estimarAlturaPopover(
+    painel: PainelCalendario,
+    linhasMes: number = LINHAS_MES_MAXIMAS
+): number {
   const alturaHeader = 44;
   if (painel === 'mes' || painel === 'ano') {
     return alturaHeader + 210 + 24;
@@ -155,10 +158,7 @@ function alturaReferenciaPopover(painel: PainelCalendario): number {
   return estimarAlturaPopover(painel, LINHAS_MES_MAXIMAS);
 }
 
-function resolverAbrirParaCima(
-  trigger: HTMLElement,
-  alturaPopover: number,
-): boolean {
+function resolverAbrirParaCima(trigger: HTMLElement, alturaPopover: number): boolean {
   const rect = trigger.getBoundingClientRect();
   const espacoAbaixo = window.innerHeight - rect.bottom - MARGEM_POPOVER;
   const espacoAcima = rect.top - MARGEM_POPOVER;
@@ -170,13 +170,13 @@ function resolverAbrirParaCima(
 function calcularPosicao(
   trigger: HTMLElement,
   alturaPopover: number,
-  abrirParaCima: boolean,
+  abrirParaCima: boolean
 ): PopoverPos & { paraCima: boolean } {
   const rect = trigger.getBoundingClientRect();
   const largura = Math.max(rect.width, LARGURA_MINIMA_POPOVER);
   const left = Math.max(
     MARGEM_POPOVER,
-    Math.min(rect.left, window.innerWidth - largura - MARGEM_POPOVER),
+      Math.min(rect.left, window.innerWidth - largura - MARGEM_POPOVER)
   );
 
   let top = abrirParaCima
@@ -193,19 +193,22 @@ function calcularPosicao(
 // ─── Componente ──────────────────────────────────────────────────────────────
 
 export function Calendario({
-	id, label, value, onChange,
-	placeholder = 'Selecione uma data',
-	min, max,
-	disabled = false,
+                               id,
+                               label,
+                               value,
+                               onChange,
+                               placeholder = 'Selecione uma data',
+                               min,
+                               max,
+                               disabled = false,
                                textoAjuda,
-	required = false,
-	permitirPassado = false,
-	clearable = true,
-	verificarDataDesabilitada,
-	verificarDataReservada,
+                               required = false,
+                               permitirPassado = false,
+                               clearable = true,
+                               verificarDataDesabilitada,
+                               verificarDataReservada,
 }: Readonly<CalendarioProps>) {
-  const verificarReserva =
-    verificarDataReservada ?? verificarDataDesabilitada;
+    const verificarReserva = verificarDataReservada ?? verificarDataDesabilitada;
   const hoje = useMemo(() => normalizeDate(new Date()), []);
   const selecionada = useMemo(() => parseIsoDate(value), [value]);
   const minDateProp = min ? parseIsoDate(min) : null;
@@ -309,10 +312,7 @@ export function Calendario({
     [mesAtual]
   );
   const labelAno = mesAtual.getFullYear();
-  const valorExibicao = useMemo(
-    () => (value ? formatarDataBr(value) : ''),
-    [value],
-  );
+    const valorExibicao = useMemo(() => (value ? formatarDataBr(value) : ''), [value]);
 
   const podeIrMesAnterior = !isMonthBlocked(
     mesAtual.getFullYear(),
@@ -335,12 +335,12 @@ export function Calendario({
     (a) => !isYearBlocked(a + TAMANHO_PAGINA_ANOS, minDate, maxDate)
   );
 
-	function selecionarData(data: Date) {
-		if (isDateBlocked(data, minDate, maxDate, verificarDataDesabilitada)) return;
-		onChange(toIsoDate(data));
-		setAberto(false);
-		setPainel('dia');
-	}
+    function selecionarData(data: Date) {
+        if (isDateBlocked(data, minDate, maxDate, verificarDataDesabilitada)) return;
+        onChange(toIsoDate(data));
+        setAberto(false);
+        setPainel('dia');
+    }
 
   function handleAnterior() {
     if (painel === 'dia') {
@@ -446,40 +446,52 @@ export function Calendario({
               </button>
             </div>
 
-			{painel === 'dia' && (
-				<>
-					<div className={styles.calendario__weekdays}>
-						{['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((d) => (
-							<span key={d} className={styles.calendario__weekday}>{d}</span>
-						))}
-					</div>
-					<div className={styles.calendario__days}>
-						{diasDoMes.map(({ data, foraDoMesAtual }) => {
-							const selected = selecionada ? isSameDate(data, selecionada) : false;
-							const isToday = isSameDate(data, hoje);
-							const dataIso = toIsoDate(data);
-							const reservado = verificarReserva?.(dataIso) ?? false;
-							const blocked = isDateBlocked(data, minDate, maxDate, verificarDataDesabilitada);
-							return (
-								<button key={dataIso} type="button"
-									className={[
-										styles.calendario__day,
-										foraDoMesAtual ? styles['calendario__day--outside'] : '',
-										selected ? styles['calendario__day--selected'] : '',
-										isToday ? styles['calendario__day--today'] : '',
-										reservado ? styles['calendario__day--ocupado'] : '',
-										data.getDay() === 0 ? styles['calendario__day--sunday'] : '',
-									].filter(Boolean).join(' ')}
-									title={reservado ? 'Data reservada' : undefined}
-									onClick={() => selecionarData(data)}
-									disabled={blocked}>
-									{data.getDate()}
-								</button>
-							);
-						})}
-					</div>
-				</>
-			)}
+              {painel === 'dia' && (
+                  <>
+                      <div className={styles.calendario__weekdays}>
+                          {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((d) => (
+                              <span key={d} className={styles.calendario__weekday}>
+                      {d}
+                    </span>
+                          ))}
+                      </div>
+                      <div className={styles.calendario__days}>
+                          {diasDoMes.map(({data, foraDoMesAtual}) => {
+                              const selected = selecionada ? isSameDate(data, selecionada) : false;
+                              const isToday = isSameDate(data, hoje);
+                              const dataIso = toIsoDate(data);
+                              const reservado = verificarReserva?.(dataIso) ?? false;
+                              const blocked = isDateBlocked(
+                                  data,
+                                  minDate,
+                                  maxDate,
+                                  verificarDataDesabilitada
+                              );
+                              return (
+                                  <button
+                                      key={dataIso}
+                                      type="button"
+                                      className={[
+                                          styles.calendario__day,
+                                          foraDoMesAtual ? styles['calendario__day--outside'] : '',
+                                          selected ? styles['calendario__day--selected'] : '',
+                                          isToday ? styles['calendario__day--today'] : '',
+                                          reservado ? styles['calendario__day--ocupado'] : '',
+                                          data.getDay() === 0 ? styles['calendario__day--sunday'] : '',
+                                      ]
+                                          .filter(Boolean)
+                                          .join(' ')}
+                                      title={reservado ? 'Data reservada' : undefined}
+                                      onClick={() => selecionarData(data)}
+                                      disabled={blocked}
+                                  >
+                                      {data.getDate()}
+                                  </button>
+                              );
+                          })}
+                      </div>
+                  </>
+              )}
 
             {painel === 'mes' && (
               <div className={styles.calendario__grid}>

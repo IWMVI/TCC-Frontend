@@ -7,11 +7,7 @@ interface ErrorMessageProps {
   onDismiss?: () => void;
 }
 
-export function ErrorMessage({
-  mensagem,
-  tipo = 'erro',
-  onDismiss,
-}: ErrorMessageProps) {
+export function ErrorMessage({mensagem, tipo = 'erro', onDismiss}: ErrorMessageProps) {
   return (
     <div className={`${styles['mensagem']} ${styles[`mensagem--${tipo}`]}`}>
       <AlertCircle size={18} className={styles['mensagem__icone']} />

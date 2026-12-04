@@ -6,7 +6,9 @@ import {
 } from '@domain/entidades';
 
 export interface IMedidasClienteRepository {
-    buscarMedidas(clienteId: number): Promise<MedidaFemininaResponse[] | MedidaMasculinaResponse[] | null>;
+    buscarMedidas(
+        clienteId: number
+    ): Promise<MedidaFemininaResponse[] | MedidaMasculinaResponse[] | null>;
 
     criarMedidaFeminina(dados: MedidaFemininaRequest): Promise<void>;
 

@@ -1,12 +1,12 @@
+import {
+    trajeRepository,
+    trajeImagemRepository,
+  TRAJE_CONSTANTS,
+} from '@presentation/dependencies/trajes';
 import {LoadingState} from '@/presentation/components/feedback/LoadingState';
 import {FormularioTraje} from '@/presentation/pages/trajes/components';
-import {
-  atualizarTrajeUseCase,
-  buscarTrajePorIdUseCase,
-  TRAJE_CONSTANTS,
-  trajeRepository
-} from '@presentation/dependencies/trajes';
 import {TrajeRequest} from '@domain/entidades';
+import {converterDataUrlParaArquivo} from '@/presentation/utils/imagem';
 import {useEffect, useState} from 'react';
 import {useNavigate, useParams} from 'react-router-dom';
 
@@ -22,7 +22,7 @@ export function EditarTraje() {
     async function carregarTraje() {
       if (!id) return;
       try {
-        const traje = await buscarTrajePorIdUseCase.executar(Number.parseInt(id, 10));
+          const traje = await trajeRepository.buscarPorId(Number.parseInt(id, 10));
         setInitialData({
           nome: traje.nome,
           descricao: traje.descricao,
@@ -47,13 +47,13 @@ export function EditarTraje() {
 
     carregarTraje();
   }, [id]);
-	
-	useEffect(() => {
-		if (erro) {
-			const timer = setTimeout(() => setErro(null), 5000);
-			return () => clearTimeout(timer);
-		}
-	}, [erro]);
+
+    useEffect(() => {
+        if (erro) {
+            const timer = setTimeout(() => setErro(null), 5000);
+            return () => clearTimeout(timer);
+        }
+    }, [erro]);
 
   async function handleSubmit(dados: TrajeRequest): Promise<number> {
     if (!id) return 0;
@@ -64,29 +64,20 @@ export function EditarTraje() {
       const temImagemNova = dados.imagemUrl && dados.imagemUrl.startsWith('data:');
       const dadosSemImagem = {
         ...dados,
-        imagemUrl: temImagemNova ? '' : (dados.imagemUrl || ''),
+          imagemUrl: temImagemNova ? '' : dados.imagemUrl || '',
       };
-      
-      await atualizarTrajeUseCase.executar(Number.parseInt(id, 10), dadosSemImagem);
-      
+
+        await trajeRepository.atualizar(Number.parseInt(id, 10), dadosSemImagem);
+
       if (temImagemNova && dados.imagemUrl) {
-        const base64 = dados.imagemUrl.split(',')[1];
-        const byteCharacters = atob(base64);
-        const byteNumbers = new Array(byteCharacters.length);
-        for (let i = 0; i < byteCharacters.length; i++) {
-          byteNumbers[i] = byteCharacters.charCodeAt(i);
-        }
-        const byteArray = new Uint8Array(byteNumbers);
-        const blob = new Blob([byteArray], { type: 'image/jpeg' });
-        const file = new File([blob], 'imagem.jpg', { type: 'image/jpeg' });
-        
-        await trajeRepository.atualizarImagem(Number.parseInt(id, 10), file);
+          const file = converterDataUrlParaArquivo(dados.imagemUrl);
+          await trajeImagemRepository.atualizarImagem(Number.parseInt(id, 10), file);
       }
-      
+
       navigate(TRAJE_CONSTANTS.ROUTES.LISTAR);
       return Number.parseInt(id, 10);
-	} catch {
-		setErro('Não foi possível atualizar o traje. Verifique os dados e tente novamente.');
+    } catch {
+        setErro('Não foi possível atualizar o traje. Verifique os dados e tente novamente.');
       return 0;
     } finally {
       setEstaEnviando(false);

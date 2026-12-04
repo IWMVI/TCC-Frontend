@@ -25,9 +25,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         <div style={{ padding: '2rem', textAlign: 'center' }}>
           <h1>Algo deu errado.</h1>
           <p>{this.state.error?.message || 'Ocorreu um erro inesperado.'}</p>
-          <button onClick={() => this.setState({ hasError: false })}>
-            Tentar novamente
-          </button>
+            <button onClick={() => this.setState({hasError: false})}>Tentar novamente</button>
         </div>
       );
     }

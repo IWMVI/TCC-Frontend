@@ -257,7 +257,9 @@
   white-space: nowrap;
   transition: filter 0.15s ease;
 
-  &:hover { filter: brightness(0.92); }
+    &:hover {
+        filter: brightness(0.92);
+    }
 }
 
 .btnDisponibilidadeCarregando {
@@ -289,7 +291,7 @@
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 10px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
   padding: 0.875rem;
   display: flex;
   flex-direction: column;
@@ -306,8 +308,14 @@
 }
 
 @keyframes popoverEntrar {
-  from { opacity: 0; transform: scale(0.96); }
-  to   { opacity: 1; transform: scale(1);    }
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
 }
 
 .popoverTitulo {
@@ -373,7 +381,9 @@
   text-align: center;
 }
 
-.calVazio { /* espaço vazio */ }
+.calVazio {
+    /* espaço vazio */
+}
 
 .calDia {
   font-size: 0.62rem;
@@ -383,10 +393,27 @@
   line-height: 1.4;
 }
 
-.calDiaPassado  { color: var(--muted-foreground); }
-.calDiaLivre    { background: var(--cor-sucesso-bg); color: var(--cor-sucesso-texto); font-weight: 600; }
-.calDiaOcupado  { background: var(--cor-erro-bg); color: var(--cor-erro-texto); font-weight: 700; }
-.calDiaHoje     { outline: 2px solid var(--cor-info); outline-offset: -1px; border-radius: 3px; }
+.calDiaPassado {
+    color: var(--muted-foreground);
+}
+
+.calDiaLivre {
+    background: var(--cor-sucesso-bg);
+    color: var(--cor-sucesso-texto);
+    font-weight: 600;
+}
+
+.calDiaOcupado {
+    background: var(--cor-erro-bg);
+    color: var(--cor-erro-texto);
+    font-weight: 700;
+}
+
+.calDiaHoje {
+    outline: 2px solid var(--cor-info);
+    outline-offset: -1px;
+    border-radius: 3px;
+}
 
 .calCarregando {
   display: flex;
@@ -412,7 +439,11 @@
   flex-shrink: 0;
 }
 
-@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
 
 /* ── Legenda ────────────────────────────────────────────────────────────────── */
 
@@ -442,9 +473,17 @@
   }
 }
 
-.calLegendaLivre::before   { background: var(--cor-sucesso-bg); }
-.calLegendaOcupado::before { background: var(--cor-erro-bg); }
-.calLegendaPassado::before { background: var(--border); }
+.calLegendaLivre::before {
+    background: var(--cor-sucesso-bg);
+}
+
+.calLegendaOcupado::before {
+    background: var(--cor-erro-bg);
+}
+
+.calLegendaPassado::before {
+    background: var(--border);
+}
 
 /* ── Trajes selecionados ────────────────────────────────────────────────────── */
 
@@ -519,7 +558,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    transition: background-color 0.15s,
+    color 0.15s,
+    border-color 0.15s;
 
     &:hover {
         background-color: var(--cor-erro-bg);

@@ -3,7 +3,7 @@ import {
   MEDIDAS_FEMININAS,
   MEDIDAS_MASCULINAS,
   MEDIDAS_PESSOA_JURIDICA,
-  useMedidas
+    useMedidas,
 } from '@/presentation/pages/clientes/components/FormularioCliente/useMedidas';
 
 function criarEventoTecla(key: string): React.KeyboardEvent<HTMLElement> {

@@ -24,22 +24,22 @@
   flex: 1;
   min-height: 0;
   height: 100%;
-    width: 100%;
-    table-layout: auto;
+  width: 100%;
+  table-layout: auto;
   border-collapse: separate;
   border-spacing: 0;
 }
 
 .tabela_distribuir_linhas thead {
-    display: table-header-group;
+  display: table-header-group;
 }
 
 .tabela_distribuir_linhas tbody {
-    display: table-row-group;
+  display: table-row-group;
 }
 
 .tabela_distribuir_linhas tbody tr {
-    display: table-row;
+  display: table-row;
 }
 
 .tabela_distribuir_linhas tbody tr:last-child td {
@@ -61,7 +61,7 @@
   font-weight: 600;
   background-color: var(--cor-fundo);
   color: var(--cor-texto-secundario);
-    border-bottom: 2px solid var(--latao);
+  border-bottom: 2px solid var(--latao);
   white-space: nowrap;
 }
 
@@ -76,16 +76,16 @@
 }
 
 .tabela__estado_vazio {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 1.5rem 0;
-    color: var(--muted-foreground);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.5rem 0;
+  color: var(--muted-foreground);
 }
 
 .tabela__estado_vazio svg {
-    opacity: 0.6;
+  opacity: 0.6;
 }
 
 .tabela__linha_vazia td {
@@ -127,7 +127,7 @@
 }
 
 .tabela th.tabela__td_texto {
-    text-align: center;
+  text-align: center;
 }
 
 .tabela__td_numero {

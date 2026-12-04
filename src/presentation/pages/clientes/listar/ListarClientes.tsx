@@ -1,4 +1,4 @@
-import {deletarClienteUseCase, listarClientesUseCase} from '@presentation/dependencies/clientes';
+import {clienteRepository} from '@presentation/dependencies/clientes';
 import {
   Botao,
   Card,
@@ -19,87 +19,41 @@ import styles from '@/presentation/pages/clientes/listar/ListarClientes.module.c
 import {mascararCelular, mascararCpfCnpj} from '@/presentation/utils/formatacoes';
 import {TAMANHO_PAGINA_PADRAO} from '@domain/constants/comuns/paginacao';
 import {ClienteResponse} from '@domain/entidades';
+import {useListagemPaginada} from '@/presentation/hooks/useListagemPaginada';
 import {Edit2, Filter, MoreVertical, Trash2} from 'lucide-react';
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {useCallback, useState} from 'react';
 import {Alert, Dropdown} from 'react-bootstrap';
 import {Link} from 'react-router-dom';
 
 export function ListarClientes() {
-  const { estado, dispatch } = useClientes();
+  const {estado, definirCarregando, definirClientes, definirPaginacao, removerCliente} =
+      useClientes();
   const [painelFiltrosAberto, setPainelFiltrosAberto] = useState(false);
   const [filtros, setFiltros] = useState({ termo: '' });
   const [termoAplicado, setTermoAplicado] = useState('');
   const [modalAberto, setModalAberto] = useState(false);
-    const [modalExcluidosAberto, setModalExcluidosAberto] = useState(false);
+  const [modalExcluidosAberto, setModalExcluidosAberto] = useState(false);
   const [clienteParaExcluir, setClienteParaExcluir] = useState<ClienteResponse | null>(null);
   const [estaExcluindo, setEstaExcluindo] = useState(false);
-  const abortControllerRef = useRef<AbortController | null>(null);
-	const [alertaErro, setAlertaErro] = useState<string | null>(null);
-	
-	useEffect(() => {
-		if (alertaErro) {
-			const timer = setTimeout(() => setAlertaErro(null), 5000);
-			return () => clearTimeout(timer);
-		}
-	}, [alertaErro]);
 
-  const carregarClientes = useCallback(
-    async (busca?: string, pagina?: number) => {
-      // Cancelar requisição anterior
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
-      }
-
-      abortControllerRef.current = new AbortController();
-      const signal = abortControllerRef.current.signal;
-
-      dispatch({ tipo: 'SET_CARREGANDO', payload: true });
-		setAlertaErro(null);
-      try {
-        const resultado = await listarClientesUseCase.executar(
-          busca,
-          pagina ?? 0,
-          TAMANHO_PAGINA_PADRAO
-        );
-        
-        if (!signal.aborted) {
-          dispatch({ tipo: 'SET_CLIENTES', payload: resultado.content });
-          dispatch({
-            tipo: 'SET_PAGINACAO',
-            payload: {
-              totalPaginas: Math.max(resultado.totalPages, 1),
-              totalRegistros: resultado.totalElements,
-              tamanhoPagina: TAMANHO_PAGINA_PADRAO,
-              paginaAtual: resultado.number,
-            },
-          });
-        }
-      } catch (erro) {
-        if (erro instanceof Error && erro.name !== 'AbortError') {
-			setAlertaErro('Erro ao carregar clientes');
-        }
-      } finally {
-        if (!signal.aborted) {
-          dispatch({ tipo: 'SET_CARREGANDO', payload: false });
-        }
-      }
-    },
-    [dispatch]
+  const buscarClientes = useCallback(
+      (busca?: string, pagina?: number) =>
+          clienteRepository.listar(busca, pagina ?? 0, TAMANHO_PAGINA_PADRAO),
+      []
   );
 
-  // Carregar dados iniciais
-  useEffect(() => {
-    carregarClientes();
-  }, [carregarClientes]);
-
-  // Limpar requisições ao desmontar
-  useEffect(() => {
-    return () => {
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
-      }
-    };
-  }, []);
+  const {
+    alertaErro,
+    setAlertaErro,
+    carregar: carregarClientes,
+  } = useListagemPaginada<ClienteResponse>({
+    buscar: buscarClientes,
+    definirCarregando,
+    definirItens: definirClientes,
+    definirPaginacao,
+    tamanhoPagina: TAMANHO_PAGINA_PADRAO,
+    mensagemErro: 'Erro ao carregar clientes',
+  });
 
   function buscarComFiltros() {
     setTermoAplicado(filtros.termo);
@@ -129,14 +83,14 @@ export function ListarClientes() {
 
     setEstaExcluindo(true);
     try {
-      await deletarClienteUseCase.executar(clienteParaExcluir.id);
-      dispatch({ tipo: 'REMOVER_CLIENTE', payload: clienteParaExcluir.id });
+      await clienteRepository.deletar(clienteParaExcluir.id);
+      removerCliente(clienteParaExcluir.id);
       fecharModal();
       // Recarrega a lista após exclusão
       carregarClientes(termoAplicado || undefined, estado.paginaAtual);
     } catch {
-		fecharModal();
-		setAlertaErro('Não foi possível excluir o cliente. Tente novamente mais tarde.');
+      fecharModal();
+      setAlertaErro('Não foi possível excluir o cliente. Tente novamente mais tarde.');
     } finally {
       setEstaExcluindo(false);
     }
@@ -148,7 +102,7 @@ export function ListarClientes() {
 
   const colunas = [
     { chave: 'id' as keyof ClienteResponse, titulo: 'ID', width: '60px' },
-      {chave: 'nome' as keyof ClienteResponse, titulo: 'Nome', tipo: 'texto' as const},
+    {chave: 'nome' as keyof ClienteResponse, titulo: 'Nome', tipo: 'texto' as const},
     {
       chave: 'cpfCnpj' as keyof ClienteResponse,
       titulo: 'CPF/CNPJ',
@@ -163,33 +117,30 @@ export function ListarClientes() {
     {
       chave: 'acoes' as keyof ClienteResponse,
       titulo: 'Ações',
-		width: '80px',
+      width: '80px',
       render: (cliente: ClienteResponse) => (
         <div className={styles['listar-clientes__acoes']}>
-			<Dropdown align="end">
-				<Dropdown.Toggle
-					variant="light"
-			        size="sm"
-			        id={`acoes-${cliente.id}`}
-			        className={styles['acao-toggle']}
-			        aria-label="Ações"
-				>
-					<MoreVertical size={16}/>
-				</Dropdown.Toggle>
-				<Dropdown.Menu
-					renderOnMount
-			        popperConfig={{strategy: 'fixed'}}
-				>
-					<Dropdown.Item as={Link} to={`/clientes/${cliente.id}/editar`}>
-						<Edit2 size={14} className={styles['icone-editar']}/>
-						<span className={styles['acao-texto']}>Editar cliente</span>
-					</Dropdown.Item>
-					<Dropdown.Item onClick={() => abrirModalExclusao(cliente)}>
-						<Trash2 size={14} className={styles['icone-excluir']}/>
-						<span className={styles['acao-texto']}>Excluir cliente</span>
-					</Dropdown.Item>
-				</Dropdown.Menu>
-			</Dropdown>
+          <Dropdown align="end">
+            <Dropdown.Toggle
+                variant="light"
+                size="sm"
+                id={`acoes-${cliente.id}`}
+                className={styles['acao-toggle']}
+                aria-label="Ações"
+            >
+              <MoreVertical size={16}/>
+            </Dropdown.Toggle>
+            <Dropdown.Menu renderOnMount popperConfig={{strategy: 'fixed'}}>
+              <Dropdown.Item as={Link} to={`/clientes/${cliente.id}/editar`}>
+                <Edit2 size={14} className={styles['icone-editar']}/>
+                <span className={styles['acao-texto']}>Editar cliente</span>
+              </Dropdown.Item>
+              <Dropdown.Item onClick={() => abrirModalExclusao(cliente)}>
+                <Trash2 size={14} className={styles['icone-excluir']}/>
+                <span className={styles['acao-texto']}>Excluir cliente</span>
+              </Dropdown.Item>
+            </Dropdown.Menu>
+          </Dropdown>
         </div>
       ),
     },
@@ -207,9 +158,9 @@ export function ListarClientes() {
             <Filter size={16} />
             Filtros
           </Botao>
-            <Botao tipo="secundario" onClick={() => setModalExcluidosAberto(true)}>
-                Ver Excluídos
-            </Botao>
+          <Botao tipo="secundario" onClick={() => setModalExcluidosAberto(true)}>
+            Ver Excluídos
+          </Botao>
           <Link to="/clientes/novo">
             <Botao>Novo Cliente</Botao>
           </Link>
@@ -242,26 +193,26 @@ export function ListarClientes() {
 
       <Card preencheAltura>
         <div className={paginaListagemStyles['pagina-listagem__area-card']}>
-            {alertaErro && (
-				  <Alert
-					  variant="danger"
-			          onClose={() => setAlertaErro(null)}
-			          dismissible
-			          className={styles['alerta-fixo']}
-				  >
-					  <Alert.Heading>Erro</Alert.Heading>
-					  <p>{alertaErro}</p>
-				  </Alert>
-			  )}
+          {alertaErro && (
+              <Alert
+                  variant="danger"
+                  onClose={() => setAlertaErro(null)}
+                  dismissible
+                  className={styles['alerta-fixo']}
+              >
+                <Alert.Heading>Erro</Alert.Heading>
+                <p>{alertaErro}</p>
+              </Alert>
+          )}
 
-            <div className={paginaListagemStyles['pagina-listagem__tabela']}>
-              <Tabela
+          <div className={paginaListagemStyles['pagina-listagem__tabela']}>
+            <Tabela
                 colunas={colunas}
                 dados={estado.clientes}
                 estaCarregando={estado.estaCarregando}
                 linhasPorPagina={estado.tamanhoPagina}
-              />
-            </div>
+            />
+          </div>
 
           <div className={paginaListagemStyles['pagina-listagem__paginacao']}>
             <Paginacao
@@ -286,10 +237,10 @@ export function ListarClientes() {
         tipoBotaoConfirmar="perigo"
       />
 
-        <ModalClientesExcluidos
-            estaAberto={modalExcluidosAberto}
-            aoFechar={() => setModalExcluidosAberto(false)}
-        />
+      <ModalClientesExcluidos
+          estaAberto={modalExcluidosAberto}
+          aoFechar={() => setModalExcluidosAberto(false)}
+      />
     </div>
   );
 }

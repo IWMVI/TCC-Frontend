@@ -14,7 +14,7 @@ export function CartaoMetrica({
                                   valor,
                                   rotulo,
                                   estaCarregando = false,
-                                  tom = 'neutro'
+                                  tom = 'neutro',
                               }: Readonly<CartaoMetricaProps>) {
     return (
         <div className={`${styles.cartao} ${tom === 'aviso' ? styles['cartao--aviso'] : ''}`}>

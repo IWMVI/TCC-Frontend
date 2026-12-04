@@ -1,4 +1,9 @@
-import {mascararCelular, mascararCep, mascararCpfCnpj, mascararTelefone,} from '@/presentation/utils/formatacoes';
+import {
+    mascararCelular,
+    mascararCep,
+    mascararCpfCnpj,
+    mascararTelefone,
+} from '@/presentation/utils/formatacoes';
 
 describe('mascararCpfCnpj', () => {
   it('deve formatar CPF corretamente', () => {

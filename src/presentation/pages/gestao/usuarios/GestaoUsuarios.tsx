@@ -15,9 +15,21 @@ interface Usuario {
 }
 
 const USUARIOS_MOCK: Usuario[] = [
-    {id: 1, nome: 'Wallace Martins', email: 'wallace@atelie.com', perfil: 'Administrador', status: 'Ativo'},
+    {
+        id: 1,
+        nome: 'Wallace Martins',
+        email: 'wallace@atelie.com',
+        perfil: 'Administrador',
+        status: 'Ativo',
+    },
     {id: 2, nome: 'Marina Souza', email: 'marina@atelie.com', perfil: 'Atendente', status: 'Ativo'},
-    {id: 3, nome: 'João Pereira', email: 'joao@atelie.com', perfil: 'Visualizador', status: 'Inativo'},
+    {
+        id: 3,
+        nome: 'João Pereira',
+        email: 'joao@atelie.com',
+        perfil: 'Visualizador',
+        status: 'Inativo',
+    },
 ];
 
 const RECURSOS = ['Clientes', 'Trajes', 'Aluguéis', 'Gestão'] as const;

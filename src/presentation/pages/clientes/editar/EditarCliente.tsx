@@ -1,12 +1,13 @@
-import {
-    atualizarClienteUseCase,
-    buscarClienteUseCase,
-    medidasClienteRepositorio
-} from '@presentation/dependencies/clientes';
+import {clienteRepository, medidasClienteRepository} from '@presentation/dependencies/clientes';
 import {FormularioCliente} from '@/presentation/pages/clientes/components';
 import styles from '@/presentation/pages/clientes/editar/EditarCliente.module.css';
 import {mascararCelular, mascararCep, mascararCpfCnpj} from '@/presentation/utils/formatacoes';
-import {ClienteRequest, Endereco, MedidaFemininaResponse, MedidaMasculinaResponse} from '@domain/entidades';
+import {
+    ClienteRequest,
+    Endereco,
+    MedidaFemininaResponse,
+    MedidaMasculinaResponse,
+} from '@domain/entidades';
 import {useEffect, useState} from 'react';
 import {useNavigate, useParams} from 'react-router-dom';
 
@@ -29,7 +30,7 @@ function formatarEndereco(endereco: Endereco) {
 function buscarDadosMedidas(medidas: MedidaFemininaResponse[] | MedidaMasculinaResponse[] | null) {
     if (!medidas || medidas.length === 0)
         return {medidas: {} as Record<string, number>, medidaId: undefined};
-    
+
     const medidasFormatadas: Record<string, number> = {};
     let medidaId: number | undefined;
 
@@ -76,20 +77,20 @@ export function EditarCliente() {
     const [initialData, setInitialData] = useState<
         Partial<ClienteRequest> & { medidas?: Record<string, number>; medidaId?: number }
     >();
-	
-	useEffect(() => {
-		if (erro) {
-			const timer = setTimeout(() => setErro(null), 5000);
-			return () => clearTimeout(timer);
-		}
-	}, [erro]);
+
+    useEffect(() => {
+        if (erro) {
+            const timer = setTimeout(() => setErro(null), 5000);
+            return () => clearTimeout(timer);
+        }
+    }, [erro]);
 
     useEffect(() => {
         async function carregarCliente() {
             if (!id) return;
             try {
-                const cliente = await buscarClienteUseCase.executar(Number.parseInt(id, 10));
-                const medidas = await medidasClienteRepositorio.buscarMedidas(Number.parseInt(id, 10));
+                const cliente = await clienteRepository.buscarPorId(Number.parseInt(id, 10));
+                const medidas = await medidasClienteRepository.buscarMedidas(Number.parseInt(id, 10));
                 const dadosMedidas = buscarDadosMedidas(medidas);
 
                 setInitialData({
@@ -118,10 +119,10 @@ export function EditarCliente() {
         setEstaEnviando(true);
 
         try {
-            await atualizarClienteUseCase.executar(Number.parseInt(id, 10), dados);
+            await clienteRepository.atualizar(Number.parseInt(id, 10), dados);
             navigate('/clientes/listar');
-		} catch {
-			setErro('Não foi possível atualizar o cliente. Verifique os dados e tente novamente.');
+        } catch {
+            setErro('Não foi possível atualizar o cliente. Verifique os dados e tente novamente.');
         } finally {
             setEstaEnviando(false);
         }

@@ -5,10 +5,7 @@ interface LoadingStateProps {
   tamanho?: 'pequeno' | 'medio' | 'grande';
 }
 
-export function LoadingState({
-  mensagem = 'Carregando...',
-  tamanho = 'medio',
-}: LoadingStateProps) {
+export function LoadingState({mensagem = 'Carregando...', tamanho = 'medio'}: LoadingStateProps) {
   return (
     <div className={`${styles.loading} ${styles[`loading--${tamanho}`]}`}>
       <div className={styles.loading__spinner} />

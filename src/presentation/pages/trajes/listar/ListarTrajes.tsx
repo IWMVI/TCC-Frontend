@@ -1,7 +1,7 @@
-import {aluguelRepositorio} from '@presentation/dependencies/alugueis';
+import {aluguelRepository} from '@presentation/dependencies/alugueis';
+import {TRAJE_CONSTANTS} from '@presentation/dependencies/trajes';
 import paginaListagemStyles from '@/presentation/styles/PaginaListagem.module.css';
 import styles from '@/presentation/pages/trajes/listar/ListarTrajes.module.css';
-import {TRAJE_CONSTANTS} from '@presentation/dependencies/trajes';
 import {trajeEstaAlugado} from '@domain/utils/trajes/statusTraje';
 import {AluguelResponse, TrajeResponse} from '@domain/entidades';
 import {
@@ -23,7 +23,7 @@ import {ModalVisualizacaoImagem} from '@presentation/components/feedback/ModalVi
 import {useTrajes} from '@presentation/contexts/ContextoTrajes';
 import {FormularioDevolucao} from '@presentation/pages/alugueis/devolver/FormularioDevolucao';
 import {Edit2, Filter, ImageIcon, MoreVertical, Trash2} from 'lucide-react';
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {useCallback, useEffect, useMemo, useState} from 'react';
 import {Alert, Dropdown} from 'react-bootstrap';
 import {Link} from 'react-router-dom';
 
@@ -37,10 +37,9 @@ export function ListarTrajes() {
   const [estaExcluindo, setEstaExcluindo] = useState(false);
   const [modalImagemAberto, setModalImagemAberto] = useState(false);
   const [trajeSelecionado, setTrajeSelecionado] = useState<TrajeResponse | null>(null);
-  const abortControllerRef = useRef<AbortController | null>(null);
   const [inicializou, setInicializou] = useState(false);
   const [alertaErro, setAlertaErro] = useState<string | null>(null);
-  
+
   useEffect(() => {
     if (alertaErro) {
       const timer = setTimeout(() => setAlertaErro(null), 5000);
@@ -53,37 +52,18 @@ export function ListarTrajes() {
   const [aluguelParaDevolver, setAluguelParaDevolver] = useState<AluguelResponse | null>(null);
   const [, setEstaBuscandoAluguel] = useState(false);
 
-  const carregarDados = useCallback(
-    (busca?: string, pagina?: number) => {
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
-      }
-      abortControllerRef.current = new AbortController();
-      carregarTrajes(busca, pagina);
-    },
-    [carregarTrajes]
-  );
-
   function buscarComFiltros() {
     setTermoAplicado(filtros.termo);
     setPainelFiltrosAberto(false);
-    carregarDados(filtros.termo || undefined, 0);
+    carregarTrajes(filtros.termo || undefined, 0);
   }
 
   function limparFiltros() {
     setFiltros({ termo: '' });
     setTermoAplicado('');
     setPainelFiltrosAberto(false);
-    carregarDados(undefined, 0);
+    carregarTrajes(undefined, 0);
   }
-
-  useEffect(() => {
-    return () => {
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
-      }
-    };
-  }, []);
 
   useEffect(() => {
     if (!inicializou) {
@@ -109,24 +89,33 @@ export function ListarTrajes() {
     try {
       await removerTraje(trajeParaExcluir.id);
       fecharModalExclusao();
-      carregarDados(termoAplicado || undefined, estado.paginaAtual);
+      carregarTrajes(termoAplicado || undefined, estado.paginaAtual);
     } catch {
       fecharModalExclusao();
       if (trajeEstaAlugado(trajeParaExcluir.status)) {
-        setAlertaErro('Não é possível excluir o traje pois ele está alugado no momento. Realize a devolução antes de excluí-lo.');
+        setAlertaErro(
+            'Não é possível excluir o traje pois ele está alugado no momento. Realize a devolução antes de excluí-lo.'
+        );
       } else {
         setAlertaErro('Não foi possível excluir o traje. Tente novamente mais tarde.');
       }
     } finally {
       setEstaExcluindo(false);
     }
-  }, [trajeParaExcluir, removerTraje, fecharModalExclusao, carregarDados, termoAplicado, estado.paginaAtual]);
+  }, [
+    trajeParaExcluir,
+    removerTraje,
+    fecharModalExclusao,
+    carregarTrajes,
+    termoAplicado,
+    estado.paginaAtual,
+  ]);
 
   const handlePageChange = useCallback(
     (pagina: number) => {
-      carregarDados(termoAplicado || undefined, pagina);
+      carregarTrajes(termoAplicado || undefined, pagina);
     },
-    [carregarDados, termoAplicado]
+      [carregarTrajes, termoAplicado]
   );
 
   const abrirModalImagem = useCallback((traje: TrajeResponse) => {
@@ -142,7 +131,7 @@ export function ListarTrajes() {
   const abrirDevolucao = useCallback(async (traje: TrajeResponse) => {
     setEstaBuscandoAluguel(true);
     try {
-      const aluguel = await aluguelRepositorio.buscarAtivoByTrajeId(traje.id);
+      const aluguel = await aluguelRepository.buscarAtivoByTrajeId(traje.id);
       setAluguelParaDevolver(aluguel);
       setModalDevolucaoAberto(true);
     } catch {
@@ -156,12 +145,14 @@ export function ListarTrajes() {
     async (trajeId: number, file: File) => {
       try {
         const novaUrl = await atualizarImagem(trajeId, file);
-        setTrajeSelecionado((prev) => (prev ? { ...prev, imagem: novaUrl, imagemUrl: novaUrl } : null));
+        setTrajeSelecionado((prev) =>
+            prev ? {...prev, imagem: novaUrl, imagemUrl: novaUrl} : null
+        );
       } catch {
         setAlertaErro('Erro ao atualizar imagem');
       }
     },
-      [atualizarImagem],
+      [atualizarImagem]
   );
 
   const handleRemoverImagem = useCallback(
@@ -173,7 +164,7 @@ export function ListarTrajes() {
         setAlertaErro('Erro ao remover imagem');
       }
     },
-      [removerImagem],
+      [removerImagem]
   );
 
   const colunas = useMemo<Coluna<TrajeResponse>[]>(
@@ -197,7 +188,7 @@ export function ListarTrajes() {
         ),
       },
       { chave: 'id', titulo: 'ID' },
-        {chave: 'nome', titulo: 'Nome', tipo: 'texto'},
+      {chave: 'nome', titulo: 'Nome', tipo: 'texto'},
       { chave: 'tamanho', titulo: 'Tamanho' },
       { chave: 'cor', titulo: 'Cor' },
       {
@@ -212,42 +203,39 @@ export function ListarTrajes() {
         render: (traje) => <BadgeStatusValor status={traje.status} />,
       },
       {
-		  chave: 'acoes',
-		  titulo: 'Ações',
-		  width: '80px',
-		  render: (traje: TrajeResponse) => (
-			  <div className={styles['listar-trajes__acoes']}>
-				  <Dropdown align="end">
-					  <Dropdown.Toggle
-						  variant="light"
-					      size="sm"
-					      id={`acoes-${traje.id}`}
-					      className={styles['acao-toggle']}
-					      aria-label="Ações"
-            >
-						  <MoreVertical size={16}/>
-					  </Dropdown.Toggle>
-					  <Dropdown.Menu
-						  renderOnMount
-					      popperConfig={{strategy: 'fixed'}}
-					  >
-						  <Dropdown.Item as={Link} to={TRAJE_CONSTANTS.ROUTES.EDITAR(traje.id)}>
-							  <Edit2 size={14} className={styles['icone-editar']}/>
-							  <span className={styles['acao-texto']}>Editar traje</span>
-						  </Dropdown.Item>
-						  {trajeEstaAlugado(traje.status) && (
-							  <Dropdown.Item onClick={() => abrirDevolucao(traje)}>
-								  <span className={styles['acao-texto']}>Registrar devolução</span>
-							  </Dropdown.Item>
-						  )}
-						  <Dropdown.Item onClick={() => abrirModalExclusao(traje)}>
-							  <Trash2 size={14} className={styles['icone-excluir']}/>
-							  <span className={styles['acao-texto']}>Excluir traje</span>
-						  </Dropdown.Item>
-					  </Dropdown.Menu>
-				  </Dropdown>
-			  </div>
-		  ),
+        chave: 'acoes',
+        titulo: 'Ações',
+        width: '80px',
+        render: (traje: TrajeResponse) => (
+            <div className={styles['listar-trajes__acoes']}>
+              <Dropdown align="end">
+                <Dropdown.Toggle
+                    variant="light"
+                    size="sm"
+                    id={`acoes-${traje.id}`}
+                    className={styles['acao-toggle']}
+                    aria-label="Ações"
+                >
+                  <MoreVertical size={16}/>
+                </Dropdown.Toggle>
+                <Dropdown.Menu renderOnMount popperConfig={{strategy: 'fixed'}}>
+                  <Dropdown.Item as={Link} to={TRAJE_CONSTANTS.ROUTES.EDITAR(traje.id)}>
+                    <Edit2 size={14} className={styles['icone-editar']}/>
+                    <span className={styles['acao-texto']}>Editar traje</span>
+                  </Dropdown.Item>
+                  {trajeEstaAlugado(traje.status) && (
+                      <Dropdown.Item onClick={() => abrirDevolucao(traje)}>
+                        <span className={styles['acao-texto']}>Registrar devolução</span>
+                      </Dropdown.Item>
+                  )}
+                  <Dropdown.Item onClick={() => abrirModalExclusao(traje)}>
+                    <Trash2 size={14} className={styles['icone-excluir']}/>
+                    <span className={styles['acao-texto']}>Excluir traje</span>
+                  </Dropdown.Item>
+                </Dropdown.Menu>
+              </Dropdown>
+            </div>
+        ),
       },
     ],
     [abrirModalImagem, abrirModalExclusao, abrirDevolucao]
@@ -297,7 +285,7 @@ export function ListarTrajes() {
 
       <Card preencheAltura>
         <div className={paginaListagemStyles['pagina-listagem__area-card']}>
-        {alertaErro && (
+          {alertaErro && (
             <Alert
                 variant="danger"
                 onClose={() => setAlertaErro(null)}
@@ -307,26 +295,26 @@ export function ListarTrajes() {
               <Alert.Heading>Erro</Alert.Heading>
               <p>{alertaErro}</p>
             </Alert>
-        )}
+          )}
 
-        <div className={paginaListagemStyles['pagina-listagem__tabela']}>
-          <Tabela
-            colunas={colunas}
-            dados={estado.trajes}
-            estaCarregando={estado.estaCarregando}
-            linhasPorPagina={estado.tamanhoPagina}
-          />
-        </div>
+          <div className={paginaListagemStyles['pagina-listagem__tabela']}>
+            <Tabela
+                colunas={colunas}
+                dados={estado.trajes}
+                estaCarregando={estado.estaCarregando}
+                linhasPorPagina={estado.tamanhoPagina}
+            />
+          </div>
 
-        <div className={paginaListagemStyles['pagina-listagem__paginacao']}>
-          <Paginacao
-            paginaAtual={estado.paginaAtual}
-            totalPaginas={estado.totalPaginas || 1}
-            totalRegistros={estado.totalRegistros}
-            tamanhoPagina={estado.tamanhoPagina}
-            onPageChange={handlePageChange}
-          />
-        </div>
+          <div className={paginaListagemStyles['pagina-listagem__paginacao']}>
+            <Paginacao
+                paginaAtual={estado.paginaAtual}
+                totalPaginas={estado.totalPaginas || 1}
+                totalRegistros={estado.totalRegistros}
+                tamanhoPagina={estado.tamanhoPagina}
+                onPageChange={handlePageChange}
+            />
+          </div>
         </div>
       </Card>
 
@@ -360,7 +348,7 @@ export function ListarTrajes() {
           onSucesso={() => {
             setModalDevolucaoAberto(false);
             setAluguelParaDevolver(null);
-            carregarDados(termoAplicado || undefined, estado.paginaAtual);
+            carregarTrajes(termoAplicado || undefined, estado.paginaAtual);
           }}
           onCancelar={() => {
             setModalDevolucaoAberto(false);

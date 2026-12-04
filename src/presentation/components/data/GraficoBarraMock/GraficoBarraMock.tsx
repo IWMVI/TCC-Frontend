@@ -18,13 +18,17 @@ const PADDING_SUPERIOR = 12;
 const ALTURA_UTIL = ALTURA - PADDING_INFERIOR - PADDING_SUPERIOR;
 
 function formatarMoedaPadrao(valor: number): string {
-    return valor.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL', maximumFractionDigits: 0});
+    return valor.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL',
+        maximumFractionDigits: 0,
+    });
 }
 
 export function GraficoBarraMock({
                                      dados,
                                      ariaLabel,
-                                     formatarValor = formatarMoedaPadrao
+                                     formatarValor = formatarMoedaPadrao,
                                  }: Readonly<GraficoBarraMockProps>) {
     const valorMaximo = Math.max(...dados.map((p) => Math.abs(p.valor)), 1);
     const larguraBarra = LARGURA / dados.length;

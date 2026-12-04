@@ -41,7 +41,9 @@ export function useFormTraje(options: UseFormTrajeOptions = {}): UseFormTrajeRet
   const [formData, setFormData] = useState<TrajeRequest>(ESTADO_INICIAL);
   const [imagemPreview, setImagemPreviewState] = useState('');
   const [, setValorItemDisplay] = useState('');
-  const [errosValidacao, setErrosValidacao] = useState<Partial<Record<keyof TrajeRequest, string>>>({});
+    const [errosValidacao, setErrosValidacao] = useState<Partial<Record<keyof TrajeRequest, string>>>(
+        {}
+    );
   const [estaEnviando, setEstaEnviando] = useState(false);
 
   useEffect(() => {
@@ -68,34 +70,40 @@ export function useFormTraje(options: UseFormTrajeOptions = {}): UseFormTrajeRet
     }
   }, [trajeInicial]);
 
-  const setField = useCallback((campo: keyof TrajeRequest, valor: string | number) => {
-    setFormData((prev) => ({
-      ...prev,
-      [campo]: valor,
-    }));
+    const setField = useCallback(
+        (campo: keyof TrajeRequest, valor: string | number) => {
+            setFormData((prev) => ({
+                ...prev,
+                [campo]: valor,
+            }));
 
-    if (errosValidacao[campo]) {
-      setErrosValidacao((prev) => ({
-        ...prev,
-        [campo]: undefined,
-      }));
-    }
-  }, [errosValidacao]);
+            if (errosValidacao[campo]) {
+                setErrosValidacao((prev) => ({
+                    ...prev,
+                    [campo]: undefined,
+                }));
+            }
+        },
+        [errosValidacao]
+    );
 
-  const setValorItem = useCallback((display: string, numeric: number) => {
-    setValorItemDisplay(display);
-    setFormData((prev) => ({
-      ...prev,
-      valorItem: numeric,
-    }));
+    const setValorItem = useCallback(
+        (display: string, numeric: number) => {
+            setValorItemDisplay(display);
+            setFormData((prev) => ({
+                ...prev,
+                valorItem: numeric,
+            }));
 
-    if (errosValidacao.valorItem) {
-      setErrosValidacao((prev) => ({
-        ...prev,
-        valorItem: undefined,
-      }));
-    }
-  }, [errosValidacao.valorItem]);
+            if (errosValidacao.valorItem) {
+                setErrosValidacao((prev) => ({
+                    ...prev,
+                    valorItem: undefined,
+                }));
+            }
+        },
+        [errosValidacao.valorItem]
+    );
 
   const setErro = useCallback((campo: keyof TrajeRequest, mensagem: string | undefined) => {
     setErrosValidacao((prev) => ({

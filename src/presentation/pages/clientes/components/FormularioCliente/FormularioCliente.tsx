@@ -1,54 +1,30 @@
-import {medidasClienteRepositorio as medidaApi} from '@presentation/dependencies/clientes';
+import {
+  enderecoCepRepository,
+  medidasClienteRepository as medidaApi,
+} from '@presentation/dependencies/clientes';
 import {useCallback, useEffect, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {Botao} from '@/presentation/components/base/Botao';
-import {ClienteRequest, ClienteResponse, SiglaEstado} from '@domain/entidades';
-import {mascararCelular, mascararCep, mascararCpfCnpj, mascararTelefone,} from '@/presentation/utils/formatacoes';
+import {
+  ClienteRequest,
+  ClienteResponse,
+  construirPayloadMedidaFeminina,
+  construirPayloadMedidaMasculina,
+  determinarMedidasParaSalvar,
+  SiglaEstado,
+} from '@domain/entidades';
+import {
+  mascararCelular,
+  mascararCep,
+  mascararCpfCnpj,
+  mascararTelefone,
+} from '@/presentation/utils/formatacoes';
 import {formatarMedida} from '@/presentation/pages/clientes/components/FormularioCliente/formatacoes';
+import {useMedidas} from '@/presentation/pages/clientes/components/FormularioCliente/useMedidas';
 import styles from '@/presentation/pages/clientes/components/FormularioCliente/FormularioCliente.module.css';
 
 type Sexo = 'masculino' | 'feminino';
 type TipoPessoa = 'fisica' | 'juridica';
-
-interface Medida {
-  campo: string;
-  label: string;
-}
-
-const MEDIDAS_FEMININAS: Medida[] = [
-  { campo: 'cintura', label: 'Cintura' },
-  { campo: 'manga', label: 'Manga' },
-  { campo: 'alturaBusto', label: 'Altura Busto' },
-  { campo: 'raioBusto', label: 'Raio Busto' },
-  { campo: 'corpo', label: 'Corpo' },
-  { campo: 'ombro', label: 'Ombro' },
-  { campo: 'decote', label: 'Decote' },
-  { campo: 'quadril', label: 'Quadril' },
-  { campo: 'comprimentoVestido', label: 'Comp. Vestido' },
-];
-
-const MEDIDAS_MASCULINAS: Medida[] = [
-  { campo: 'cintura', label: 'Cintura' },
-  { campo: 'manga', label: 'Manga' },
-  { campo: 'colarinho', label: 'Colarinho' },
-  { campo: 'barra', label: 'Barra' },
-  { campo: 'torax', label: 'Tórax' },
-];
-
-const MEDIDAS_PESSOA_JURIDICA: Medida[] = [
-  { campo: 'cintura', label: 'Cintura' },
-  { campo: 'manga', label: 'Manga' },
-  { campo: 'alturaBusto', label: 'Altura Busto' },
-  { campo: 'raioBusto', label: 'Raio Busto' },
-  { campo: 'corpo', label: 'Corpo' },
-  { campo: 'ombro', label: 'Ombro' },
-  { campo: 'decote', label: 'Decote' },
-  { campo: 'quadril', label: 'Quadril' },
-  { campo: 'comprimentoVestido', label: 'Comp. Vestido' },
-  { campo: 'colarinho', label: 'Colarinho' },
-  { campo: 'barra', label: 'Barra' },
-  { campo: 'torax', label: 'Tórax' },
-];
 
 const ESTADOS = Object.values(SiglaEstado);
 
@@ -121,9 +97,14 @@ export function FormularioCliente({
   const [complemento, setComplemento] = useState(initialData?.endereco?.complemento ?? '');
   const [buscandoCep, setBuscandoCep] = useState(false);
   const [erroCep, setErroCep] = useState('');
-  const [medidas, setMedidas] = useState<Record<string, number>>({});
   const [erros, setErros] = useState<Erros>({});
   const [tentouSalvar, setTentouSalvar] = useState(false);
+
+  const {medidas, listaMedidas, handleMedidaKeyDown, temMedidas} = useMedidas(
+      sexo,
+      initialData?.medidas,
+      tipoPessoa === 'juridica'
+  );
 
   function validar(): Erros {
     const e: Erros = {};
@@ -139,19 +120,22 @@ export function FormularioCliente({
     return e;
   }
 
-  const validarFormulario = useCallback(validar, [cpfCnpj, nome, email, celular, cep, logradouro, numero, cidade, bairro]);
+  const validarFormulario = useCallback(validar, [
+    cpfCnpj,
+    nome,
+    email,
+    celular,
+    cep,
+    logradouro,
+    numero,
+    cidade,
+    bairro,
+  ]);
 
   // Revalida em tempo real após primeira tentativa de salvar
   useEffect(() => {
     if (tentouSalvar) setErros(validarFormulario());
   }, [validarFormulario, tentouSalvar]);
-
-  // Inicializa medidas a partir do initialData
-  useEffect(() => {
-    if (initialData?.medidas) {
-      setMedidas(initialData.medidas);
-    }
-  }, [initialData?.medidas]);
 
   // Mapeia erro da API para o campo correspondente
   const erroApi = erro ? mapearErroApi(erro) : {};
@@ -168,35 +152,20 @@ export function FormularioCliente({
 
   const errosCombinados: Erros = { ...erroApi, ...erros };
 
-  function handleMedidaKeyDown(campo: string, e: React.KeyboardEvent<HTMLElement>) {
-    if (e.key >= '0' && e.key <= '9') {
-      e.preventDefault();
-      setMedidas((prev) => {
-        const atual = prev[campo] ?? 0;
-        const novo = atual * 10 + Number(e.key);
-        return novo > 99999 ? prev : { ...prev, [campo]: novo };
-      });
-    } else if (e.key === 'Backspace') {
-      e.preventDefault();
-      setMedidas((prev) => ({ ...prev, [campo]: Math.floor((prev[campo] ?? 0) / 10) }));
-    }
-  }
-
   async function buscarCep() {
     const cepNum = cep.replaceAll(/\D/g, '');
     if (cepNum.length !== 8) return;
     setBuscandoCep(true);
     setErroCep('');
     try {
-      const res = await fetch(`https://viacep.com.br/ws/${cepNum}/json/`);
-      const dados = await res.json();
-      if (dados.erro) {
+      const endereco = await enderecoCepRepository.buscarPorCep(cepNum);
+      if (!endereco) {
         setErroCep('CEP não encontrado');
       } else {
-        setLogradouro(dados.logradouro ?? '');
-        setBairro(dados.bairro ?? '');
-        setCidade(dados.localidade ?? '');
-        setEstado(dados.uf as SiglaEstado);
+        setLogradouro(endereco.logradouro);
+        setBairro(endereco.bairro);
+        setCidade(endereco.cidade);
+        setEstado(endereco.estado);
       }
     } catch {
       setErroCep('Erro ao buscar CEP');
@@ -230,158 +199,33 @@ export function FormularioCliente({
     };
 
     const clienteIdSalvo = await onSubmit(dadosCliente);
-    const idSalvo =
-      typeof clienteIdSalvo === 'number' ? clienteIdSalvo : clienteIdSalvo?.id;
+    const idSalvo = typeof clienteIdSalvo === 'number' ? clienteIdSalvo : clienteIdSalvo?.id;
 
     // Salva medidas se clienteId disponível e alguma medida foi preenchida
-    const temMedidas = Object.values(medidas).some((v) => v > 0);
     const medidaId = initialData?.medidaId;
     const idParaMedidas = idSalvo ?? clienteId;
 
     if (idParaMedidas && temMedidas) {
-      const centToDecimal = (c: number) => parseFloat((c / 100).toFixed(2));
+      const {salvarFeminina, salvarMasculina} = determinarMedidasParaSalvar(
+          tipoPessoa,
+          sexo,
+          medidas
+      );
       try {
-        // Para pessoa jurídica, verifica cada tipo de medida separadamente
-        // Para pessoa física, usa o sexo para determinar qual tipo salvar
-        if (tipoPessoa === 'juridica') {
-          // Verifica se há medidas femininas preenchidas (exceto cintura e manga que são comuns)
-          const temMedidasFemininas = [
-            'alturaBusto',
-            'raioBusto',
-            'corpo',
-            'ombro',
-            'decote',
-            'quadril',
-            'comprimentoVestido',
-          ].some((c) => (medidas[c] ?? 0) > 0);
-
-          // Verifica se há medidas masculinas preenchidas (exceto cintura e manga que são comuns)
-          const temMedidasMasculinas = ['colarinho', 'barra', 'torax'].some(
-            (c) => (medidas[c] ?? 0) > 0
-          );
-
-          // Salva medidas femininas se houver campos específicos preenchidos
-          if (temMedidasFemininas || temMedidasMasculinas) {
-            // Se há medidas femininas OU se há apenas medidas comuns (cintura/manga), salva como feminina
-            if (
-              temMedidasFemininas ||
-              (medidas['cintura'] ?? 0) > 0 ||
-              (medidas['manga'] ?? 0) > 0
-            ) {
-              if (medidaId) {
-                await medidaApi.atualizarMedidasFeminina(
-                  {
-                    clienteId: idParaMedidas,
-                    cintura: centToDecimal(medidas['cintura'] ?? 0),
-                    manga: centToDecimal(medidas['manga'] ?? 0),
-                    alturaBusto: centToDecimal(medidas['alturaBusto'] ?? 0),
-                    raioBusto: centToDecimal(medidas['raioBusto'] ?? 0),
-                    corpo: centToDecimal(medidas['corpo'] ?? 0),
-                    ombro: centToDecimal(medidas['ombro'] ?? 0),
-                    decote: centToDecimal(medidas['decote'] ?? 0),
-                    quadril: centToDecimal(medidas['quadril'] ?? 0),
-                    comprimentoVestido: centToDecimal(medidas['comprimentoVestido'] ?? 0),
-                  },
-                  medidaId
-                );
-              } else {
-                await medidaApi.criarMedidaFeminina({
-                  clienteId: idParaMedidas,
-                  cintura: centToDecimal(medidas['cintura'] ?? 0),
-                  manga: centToDecimal(medidas['manga'] ?? 0),
-                  alturaBusto: centToDecimal(medidas['alturaBusto'] ?? 0),
-                  raioBusto: centToDecimal(medidas['raioBusto'] ?? 0),
-                  corpo: centToDecimal(medidas['corpo'] ?? 0),
-                  ombro: centToDecimal(medidas['ombro'] ?? 0),
-                  decote: centToDecimal(medidas['decote'] ?? 0),
-                  quadril: centToDecimal(medidas['quadril'] ?? 0),
-                  comprimentoVestido: centToDecimal(medidas['comprimentoVestido'] ?? 0),
-                });
-              }
-            }
-          }
-
-          // Salva medidas masculinas se houver campos específicos preenchidos
-          if (temMedidasMasculinas) {
-            if (medidaId) {
-              await medidaApi.atualizarMedidasMasculina(
-                {
-                  clienteId: idParaMedidas,
-                  cintura: centToDecimal(medidas['cintura'] ?? 0),
-                  manga: centToDecimal(medidas['manga'] ?? 0),
-                  colarinho: centToDecimal(medidas['colarinho'] ?? 0),
-                  barra: centToDecimal(medidas['barra'] ?? 0),
-                  torax: centToDecimal(medidas['torax'] ?? 0),
-                },
-                medidaId
-              );
-            } else {
-              await medidaApi.criarMedidaMasculina({
-                clienteId: idParaMedidas,
-                cintura: centToDecimal(medidas['cintura'] ?? 0),
-                manga: centToDecimal(medidas['manga'] ?? 0),
-                colarinho: centToDecimal(medidas['colarinho'] ?? 0),
-                barra: centToDecimal(medidas['barra'] ?? 0),
-                torax: centToDecimal(medidas['torax'] ?? 0),
-              });
-            }
-          }
-        } else {
-          // Pessoa física: salva baseado no sexo
-          if (sexo === 'feminino') {
-            if (medidaId) {
-              await medidaApi.atualizarMedidasFeminina(
-                {
-                  clienteId: idParaMedidas,
-                  cintura: centToDecimal(medidas['cintura'] ?? 0),
-                  manga: centToDecimal(medidas['manga'] ?? 0),
-                  alturaBusto: centToDecimal(medidas['alturaBusto'] ?? 0),
-                  raioBusto: centToDecimal(medidas['raioBusto'] ?? 0),
-                  corpo: centToDecimal(medidas['corpo'] ?? 0),
-                  ombro: centToDecimal(medidas['ombro'] ?? 0),
-                  decote: centToDecimal(medidas['decote'] ?? 0),
-                  quadril: centToDecimal(medidas['quadril'] ?? 0),
-                  comprimentoVestido: centToDecimal(medidas['comprimentoVestido'] ?? 0),
-                },
-                medidaId
-              );
-            } else {
-              await medidaApi.criarMedidaFeminina({
-                clienteId: idParaMedidas,
-                cintura: centToDecimal(medidas['cintura'] ?? 0),
-                manga: centToDecimal(medidas['manga'] ?? 0),
-                alturaBusto: centToDecimal(medidas['alturaBusto'] ?? 0),
-                raioBusto: centToDecimal(medidas['raioBusto'] ?? 0),
-                corpo: centToDecimal(medidas['corpo'] ?? 0),
-                ombro: centToDecimal(medidas['ombro'] ?? 0),
-                decote: centToDecimal(medidas['decote'] ?? 0),
-                quadril: centToDecimal(medidas['quadril'] ?? 0),
-                comprimentoVestido: centToDecimal(medidas['comprimentoVestido'] ?? 0),
-              });
-            }
+        if (salvarFeminina) {
+          const payload = construirPayloadMedidaFeminina(idParaMedidas, medidas);
+          if (medidaId) {
+            await medidaApi.atualizarMedidasFeminina(payload, medidaId);
           } else {
-            if (medidaId) {
-              await medidaApi.atualizarMedidasMasculina(
-                {
-                  clienteId: idParaMedidas,
-                  cintura: centToDecimal(medidas['cintura'] ?? 0),
-                  manga: centToDecimal(medidas['manga'] ?? 0),
-                  colarinho: centToDecimal(medidas['colarinho'] ?? 0),
-                  barra: centToDecimal(medidas['barra'] ?? 0),
-                  torax: centToDecimal(medidas['torax'] ?? 0),
-                },
-                medidaId
-              );
-            } else {
-              await medidaApi.criarMedidaMasculina({
-                clienteId: idParaMedidas,
-                cintura: centToDecimal(medidas['cintura'] ?? 0),
-                manga: centToDecimal(medidas['manga'] ?? 0),
-                colarinho: centToDecimal(medidas['colarinho'] ?? 0),
-                barra: centToDecimal(medidas['barra'] ?? 0),
-                torax: centToDecimal(medidas['torax'] ?? 0),
-              });
-            }
+            await medidaApi.criarMedidaFeminina(payload);
+          }
+        }
+        if (salvarMasculina) {
+          const payload = construirPayloadMedidaMasculina(idParaMedidas, medidas);
+          if (medidaId) {
+            await medidaApi.atualizarMedidasMasculina(payload, medidaId);
+          } else {
+            await medidaApi.criarMedidaMasculina(payload);
           }
         }
       } catch {
@@ -396,17 +240,10 @@ export function FormularioCliente({
       return;
     }
 
-      navigate('/clientes/listar');
+    navigate('/clientes/listar');
   }
 
   const mostrarCancelar = !modoModal || Boolean(onCancel);
-
-  const listaMedidas =
-    tipoPessoa === 'juridica'
-      ? MEDIDAS_PESSOA_JURIDICA
-      : sexo === 'feminino'
-        ? MEDIDAS_FEMININAS
-        : MEDIDAS_MASCULINAS;
 
   function campo(
     id: string,

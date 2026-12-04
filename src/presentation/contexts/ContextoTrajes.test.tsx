@@ -2,8 +2,9 @@ import {render, screen, waitFor} from '@testing-library/react';
 import {ProvedorTrajes, useTrajes} from '@/presentation/contexts/ContextoTrajes';
 import {TrajeResponse} from '@domain/entidades';
 import {act} from 'react';
+import {trajeRepository} from '@presentation/dependencies/trajes';
 
-jest.mock('@presentation/pages/trajes/dependencies', () => ({
+jest.mock('@presentation/dependencies/trajes', () => ({
   TRAJE_CONSTANTS: {
     TAMANHO_PAGINA_PADRAO: 10,
     DEBOUNCE_DELAY_MS: 300,
@@ -14,8 +15,8 @@ jest.mock('@presentation/pages/trajes/dependencies', () => ({
       LISTA: '/trajes',
     },
   },
-  listarTrajesUseCase: {
-    executar: jest.fn().mockResolvedValue({
+    trajeRepository: {
+        listar: jest.fn().mockResolvedValue({
       content: [],
       totalElements: 0,
       totalPages: 0,
@@ -25,14 +26,10 @@ jest.mock('@presentation/pages/trajes/dependencies', () => ({
       last: true,
       empty: true,
     }),
+        atualizar: jest.fn(),
+        deletar: jest.fn(),
   },
-  atualizarTrajeUseCase: {
-    executar: jest.fn(),
-  },
-  deletarTrajeUseCase: {
-    executar: jest.fn(),
-  },
-  trajeRepository: {
+    trajeImagemRepository: {
     atualizarImagem: jest.fn(),
     removerImagem: jest.fn(),
   },
@@ -40,10 +37,12 @@ jest.mock('@presentation/pages/trajes/dependencies', () => ({
 
 describe('ContextoTrajes', () => {
   function TestComponent() {
-    const { estado, dispatch } = useTrajes();
+      const {estado, adicionarTraje, definirCarregando, definirErro, removerTraje, carregarTrajes} =
+          useTrajes();
     return (
       <div>
         <div data-testid="trajes-count">{estado.trajes.length}</div>
+          <div data-testid="trajes-nomes">{estado.trajes.map((traje) => traje.nome).join(',')}</div>
         <div data-testid="esta-carregando">{estado.estaCarregando ? 'true' : 'false'}</div>
         <div data-testid="erro-valor">{estado.erro ?? 'sem-erro'}</div>
         <div data-testid="pagina-atual">{estado.paginaAtual}</div>
@@ -67,28 +66,25 @@ describe('ContextoTrajes', () => {
               condicao: 'NOVO',
               dataCadastro: '2024-01-01',
             };
-            dispatch({ tipo: 'ADICIONAR_TRAJE', payload: novoTraje });
+              adicionarTraje(novoTraje);
           }}
         >
           Adicionar
         </button>
-        <button
-          data-testid="btn-carregando"
-          onClick={() => dispatch({ tipo: 'SET_CARREGANDO', payload: true })}
-        >
+          <button data-testid="btn-carregando" onClick={() => definirCarregando(true)}>
           Carregando
         </button>
-        <button
-          data-testid="btn-erro"
-          onClick={() => dispatch({ tipo: 'SET_ERRO', payload: 'Erro de teste' })}
-        >
+          <button data-testid="btn-erro" onClick={() => definirErro('Erro de teste')}>
           Erro
         </button>
-        <button
-          data-testid="btn-remover"
-          onClick={() => dispatch({ tipo: 'REMOVER_TRAJE', payload: 1 })}
-        >
+          <button data-testid="btn-remover" onClick={() => void removerTraje(1)}>
           Remover
+          </button>
+          <button data-testid="btn-busca-antiga" onClick={() => void carregarTrajes('antiga')}>
+              Busca antiga
+          </button>
+          <button data-testid="btn-busca-recente" onClick={() => void carregarTrajes('recente')}>
+              Busca recente
         </button>
       </div>
     );
@@ -200,6 +196,53 @@ describe('ContextoTrajes', () => {
       screen.getByTestId('btn-remover').click();
     });
 
-    expect(screen.getByTestId('trajes-count')).toHaveTextContent('0');
+      await waitFor(() => {
+          expect(screen.getByTestId('trajes-count')).toHaveTextContent('0');
+      });
   });
+
+    it('ignora uma busca antiga que termina depois da busca mais recente', async () => {
+        let resolverBuscaAntiga!: (resultado: any) => void;
+        let resolverBuscaRecente!: (resultado: any) => void;
+        const buscaAntiga = new Promise<any>((resolve) => {
+            resolverBuscaAntiga = resolve;
+        });
+        const buscaRecente = new Promise<any>((resolve) => {
+            resolverBuscaRecente = resolve;
+        });
+        jest
+            .mocked(trajeRepository.listar)
+            .mockReturnValueOnce(buscaAntiga)
+            .mockReturnValueOnce(buscaRecente);
+
+        render(
+            <ProvedorTrajes>
+                <TestComponent/>
+            </ProvedorTrajes>
+        );
+
+        act(() => screen.getByTestId('btn-busca-antiga').click());
+        act(() => screen.getByTestId('btn-busca-recente').click());
+
+        await act(async () => {
+            resolverBuscaRecente({
+                content: [{id: 2, nome: 'Resultado recente'}],
+                totalPages: 1,
+                totalElements: 1,
+                number: 0,
+            });
+            await buscaRecente;
+        });
+        await act(async () => {
+            resolverBuscaAntiga({
+                content: [{id: 1, nome: 'Resultado antigo'}],
+                totalPages: 1,
+                totalElements: 1,
+                number: 0,
+            });
+            await buscaAntiga;
+        });
+
+        expect(screen.getByTestId('trajes-nomes')).toHaveTextContent('Resultado recente');
+    });
 });

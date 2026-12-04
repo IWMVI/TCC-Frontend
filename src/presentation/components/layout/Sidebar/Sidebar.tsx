@@ -1,6 +1,15 @@
 import {useEffect, useState} from 'react';
 import {NavLink, useLocation} from 'react-router-dom';
-import {ChevronDown, ClipboardList, Landmark, LayoutDashboard, Settings, Shirt, Truck, Users} from 'lucide-react';
+import {
+    ChevronDown,
+    ClipboardList,
+    Landmark,
+    LayoutDashboard,
+    Settings,
+    Shirt,
+    Truck,
+    Users,
+} from 'lucide-react';
 import styles from '@/presentation/components/layout/Sidebar/Sidebar.module.css';
 
 interface SubitemMenu {
@@ -70,7 +79,9 @@ const ITENS_MENU: ItemMenu[] = [
 ];
 
 function secaoAtiva(pathname: string, item: ItemMenu): boolean {
-    return Boolean(item.subitens?.some((sub) => pathname.startsWith(sub.rota.split('/').slice(0, 2).join('/'))));
+    return Boolean(
+        item.subitens?.some((sub) => pathname.startsWith(sub.rota.split('/').slice(0, 2).join('/')))
+    );
 }
 
 export function Sidebar() {

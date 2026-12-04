@@ -33,11 +33,17 @@ export function FinanceiroFluxoCaixa() {
                 mensagem="Pré-visualização de layout — os valores exibidos são ilustrativos até que o backend financeiro esteja disponível."/>
 
             <Card titulo="Entradas por mês">
-                <GraficoBarraMock dados={ENTRADAS_MOCK} ariaLabel="Entradas mensais ilustrativas, de junho a novembro"/>
+                <GraficoBarraMock
+                    dados={ENTRADAS_MOCK}
+                    ariaLabel="Entradas mensais ilustrativas, de junho a novembro"
+                />
             </Card>
 
             <Card titulo="Saídas por mês">
-                <GraficoBarraMock dados={SAIDAS_MOCK} ariaLabel="Saídas mensais ilustrativas, de junho a novembro"/>
+                <GraficoBarraMock
+                    dados={SAIDAS_MOCK}
+                    ariaLabel="Saídas mensais ilustrativas, de junho a novembro"
+                />
             </Card>
         </div>
     );

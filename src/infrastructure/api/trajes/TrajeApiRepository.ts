@@ -2,9 +2,9 @@ import {AxiosInstance, isAxiosError} from 'axios';
 import {ITrajeRepository} from '@domain/interfaces';
 import {PeriodoAlugado, TrajeRequest, TrajeResponse} from '@domain/entidades';
 import {normalizarDataIso} from '@domain/utils/comuns/dataIso';
-import {FalhaConexao, FalhaRequisicao} from '@infrastructure/api/shared/erros';
 import {PaginacaoResultado} from '@/domain/types/PaginacaoResultado';
 import {httpClient} from '@/infrastructure/api/shared/httpClient';
+import {traduzirErroApi} from '@/infrastructure/api/apiErrorHandler';
 
 import {RecursoNaoEncontrado} from '@domain/erros';
 
@@ -42,7 +42,7 @@ export class TrajeApiRepository implements ITrajeRepository {
         content: resposta.data.content.map((traje) => this.normalizarResposta(traje)),
       };
     } catch (error_) {
-      throw this.criarErro(error_, 'Erro ao listar trajes');
+        throw traduzirErroApi(error_, 'Erro ao listar trajes');
     }
   }
 
@@ -51,7 +51,7 @@ export class TrajeApiRepository implements ITrajeRepository {
       const resposta = await this.trajeApi.get<TrajeResponse[]>('/trajes/todos');
       return resposta.data.map((traje) => this.normalizarResposta(traje));
     } catch (error_) {
-      throw this.criarErro(error_, 'Erro ao listar trajes');
+        throw traduzirErroApi(error_, 'Erro ao listar trajes');
     }
   }
 
@@ -63,7 +63,7 @@ export class TrajeApiRepository implements ITrajeRepository {
       if (isAxiosError(error_) && error_.response?.status === 404) {
         throw new RecursoNaoEncontrado('Traje', id);
       }
-      throw this.criarErro(error_, 'Erro ao buscar traje');
+        throw traduzirErroApi(error_, 'Erro ao buscar traje');
     }
   }
 
@@ -74,7 +74,7 @@ export class TrajeApiRepository implements ITrajeRepository {
       const resposta = await this.trajeApi.post<TrajeResponse>('/trajes', dadosAjustados);
       return this.normalizarResposta(resposta.data);
     } catch (error_) {
-      throw this.criarErro(error_, 'Erro ao criar traje');
+        throw traduzirErroApi(error_, 'Erro ao criar traje');
     }
   }
 
@@ -88,7 +88,7 @@ export class TrajeApiRepository implements ITrajeRepository {
       if (isAxiosError(error_) && error_.response?.status === 404) {
         throw new RecursoNaoEncontrado('Traje', id);
       }
-      throw this.criarErro(error_, 'Erro ao atualizar traje');
+        throw traduzirErroApi(error_, 'Erro ao atualizar traje');
     }
   }
 
@@ -99,7 +99,7 @@ export class TrajeApiRepository implements ITrajeRepository {
       if (isAxiosError(error_) && error_.response?.status === 404) {
         throw new RecursoNaoEncontrado('Traje', id);
       }
-      throw this.criarErro(error_, 'Erro ao deletar traje');
+        throw traduzirErroApi(error_, 'Erro ao deletar traje');
     }
   }
 
@@ -113,7 +113,7 @@ export class TrajeApiRepository implements ITrajeRepository {
       if (isAxiosError(error_) && error_.response?.status === 404) {
         return null;
       }
-      throw this.criarErro(error_, 'Erro ao buscar imagem');
+        throw traduzirErroApi(error_, 'Erro ao buscar imagem');
     }
   }
 
@@ -123,18 +123,14 @@ export class TrajeApiRepository implements ITrajeRepository {
       formData.append('imagem', file);
       formData.append('trajeId', trajeId.toString());
 
-      const resposta = await this.trajeApi.post<{ imagemUrl: string }>(
-        '/trajes/imagem',
-        formData,
-        {
-          headers: {
-            'Content-Type': 'multipart/form-data',
-          },
-        }
-      );
+        const resposta = await this.trajeApi.post<{ imagemUrl: string }>('/trajes/imagem', formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
       return resposta.data.imagemUrl;
     } catch (error_) {
-      throw this.criarErro(error_, 'Erro ao atualizar imagem');
+        throw traduzirErroApi(error_, 'Erro ao atualizar imagem');
     }
   }
 
@@ -145,14 +141,14 @@ export class TrajeApiRepository implements ITrajeRepository {
       if (isAxiosError(error_) && error_.response?.status === 404) {
         throw new RecursoNaoEncontrado('Traje', trajeId);
       }
-      throw this.criarErro(error_, 'Erro ao remover imagem');
+        throw traduzirErroApi(error_, 'Erro ao remover imagem');
     }
   }
 
   async buscarPeriodosAlugados(trajeId: number): Promise<PeriodoAlugado[]> {
     try {
       const resposta = await this.trajeApi.get<PeriodoAlugado[]>(
-        `/trajes/${trajeId}/periodos-alugados`,
+          `/trajes/${trajeId}/periodos-alugados`
       );
       return resposta.data.map((periodo) => ({
         dataRetirada: normalizarDataIso(periodo.dataRetirada),
@@ -162,7 +158,7 @@ export class TrajeApiRepository implements ITrajeRepository {
       if (isAxiosError(error_) && error_.response?.status === 404) {
         throw new RecursoNaoEncontrado('Traje', trajeId);
       }
-      throw this.criarErro(error_, 'Erro ao buscar períodos alugados');
+        throw traduzirErroApi(error_, 'Erro ao buscar períodos alugados');
     }
   }
 
@@ -194,18 +190,4 @@ export class TrajeApiRepository implements ITrajeRepository {
 
     return trajeNormalizado as unknown as TrajeResponse;
   }
-
-  private criarErro(error_: unknown, mensagemPadrao: string) {
-    if (isAxiosError(error_)) {
-      if (!error_.response) {
-        return new FalhaConexao(mensagemPadrao);
-      }
-      return new FalhaRequisicao(
-        `${mensagemPadrao}: ${error_.response.status} - ${error_.response.statusText}`,
-        error_.response.status
-      );
-    }
-    return new FalhaRequisicao(mensagemPadrao);
-  }
 }
-

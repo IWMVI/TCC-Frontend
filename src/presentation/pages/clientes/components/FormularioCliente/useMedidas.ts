@@ -28,9 +28,6 @@ export const MEDIDAS_MASCULINAS: Medida[] = [
 export const MEDIDAS_PESSOA_JURIDICA: Medida[] = [
   { campo: 'cintura', label: 'Cintura' },
   { campo: 'manga', label: 'Manga' },
-  { campo: 'colarinho', label: 'Colarinho' },
-  { campo: 'barra', label: 'Barra' },
-  { campo: 'torax', label: 'Tórax' },
   { campo: 'alturaBusto', label: 'Altura Busto' },
   { campo: 'raioBusto', label: 'Raio Busto' },
   { campo: 'corpo', label: 'Corpo' },
@@ -38,6 +35,9 @@ export const MEDIDAS_PESSOA_JURIDICA: Medida[] = [
   { campo: 'decote', label: 'Decote' },
   { campo: 'quadril', label: 'Quadril' },
   { campo: 'comprimentoVestido', label: 'Comp. Vestido' },
+  {campo: 'colarinho', label: 'Colarinho'},
+  {campo: 'barra', label: 'Barra'},
+  {campo: 'torax', label: 'Tórax'},
 ];
 
 export function useMedidas(

@@ -30,11 +30,7 @@ function parseParaDateLocal(valor: string): Date | null {
     const mes = Number(iso[2]);
     const dia = Number(iso[3]);
     const data = new Date(ano, mes - 1, dia);
-    if (
-      data.getFullYear() === ano &&
-      data.getMonth() === mes - 1 &&
-      data.getDate() === dia
-    ) {
+      if (data.getFullYear() === ano && data.getMonth() === mes - 1 && data.getDate() === dia) {
       return data;
     }
     return null;
@@ -46,11 +42,7 @@ function parseParaDateLocal(valor: string): Date | null {
     const mes = Number(br[2]);
     const ano = Number(br[3]);
     const data = new Date(ano, mes - 1, dia);
-    if (
-      data.getFullYear() === ano &&
-      data.getMonth() === mes - 1 &&
-      data.getDate() === dia
-    ) {
+      if (data.getFullYear() === ano && data.getMonth() === mes - 1 && data.getDate() === dia) {
       return data;
     }
     return null;

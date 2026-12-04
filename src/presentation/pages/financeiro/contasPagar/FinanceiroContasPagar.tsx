@@ -19,7 +19,7 @@ const CONTAS_MOCK: ContaPagar[] = [
         descricao: 'Compra de tecidos',
         vencimento: '05/12/2026',
         valor: 'R$ 1.280,00',
-        status: 'Pendente'
+        status: 'Pendente',
     },
     {
         id: 2,
@@ -27,7 +27,7 @@ const CONTAS_MOCK: ContaPagar[] = [
         descricao: 'Botões e zíperes',
         vencimento: '28/11/2026',
         valor: 'R$ 340,50',
-        status: 'Atrasado'
+        status: 'Atrasado',
     },
     {
         id: 3,
@@ -35,7 +35,7 @@ const CONTAS_MOCK: ContaPagar[] = [
         descricao: 'Limpeza a seco mensal',
         vencimento: '10/11/2026',
         valor: 'R$ 620,00',
-        status: 'Pago'
+        status: 'Pago',
     },
 ];
 

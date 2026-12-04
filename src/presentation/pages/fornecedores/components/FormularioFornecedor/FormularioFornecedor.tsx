@@ -45,7 +45,10 @@ export function FormularioFornecedor({
     const [dados, setDados] = useState<FornecedorRequest>(valoresIniciais ?? VALORES_PADRAO);
     const [erros, setErros] = useState<Erros>({});
 
-    function atualizarCampo<K extends keyof FornecedorRequest>(campo: K, valor: FornecedorRequest[K]) {
+    function atualizarCampo<K extends keyof FornecedorRequest>(
+        campo: K,
+        valor: FornecedorRequest[K]
+    ) {
         setDados((atual) => ({...atual, [campo]: valor}));
         setErros((atual) => ({...atual, [campo]: undefined}));
     }
@@ -125,7 +128,9 @@ export function FormularioFornecedor({
                         <select
                             id="tipoFornecimento"
                             value={dados.tipoFornecimento}
-                            onChange={(e) => atualizarCampo('tipoFornecimento', e.target.value as TipoFornecimento)}
+                            onChange={(e) =>
+                                atualizarCampo('tipoFornecimento', e.target.value as TipoFornecimento)
+                            }
                         >
                             {Object.values(TipoFornecimento).map((tipo) => (
                                 <option key={tipo} value={tipo}>

@@ -29,11 +29,7 @@ export function ProvedorTema({ children }: { children: ReactNode }) {
     setTema((temaAtual) => (temaAtual === 'light' ? 'dark' : 'light'));
   };
 
-  return (
-    <ContextoTema.Provider value={{ tema, alternarTema }}>
-      {children}
-    </ContextoTema.Provider>
-  );
+    return <ContextoTema.Provider value={{tema, alternarTema}}>{children}</ContextoTema.Provider>;
 }
 
 // eslint-disable-next-line react-refresh/only-export-components -- hook compartilhado com o provider

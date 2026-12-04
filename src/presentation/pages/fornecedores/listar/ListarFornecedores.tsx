@@ -1,4 +1,4 @@
-import {fornecedorRepositorio} from '@presentation/dependencies/fornecedores';
+import {fornecedorRepository} from '@presentation/dependencies/fornecedores';
 import {
     Botao,
     Card,
@@ -16,68 +16,43 @@ import {useFornecedores} from '@/presentation/contexts';
 import paginaListagemStyles from '@/presentation/styles/PaginaListagem.module.css';
 import styles from '@/presentation/pages/fornecedores/listar/ListarFornecedores.module.css';
 import {mascararCpfCnpj, mascararTelefone} from '@/presentation/utils/formatacoes';
-import {DeletarFornecedorUseCase, ListarFornecedoresUseCase} from '@application/fornecedores';
 import {TAMANHO_PAGINA_PADRAO} from '@domain/constants/comuns/paginacao';
 import {FornecedorResponse, ROTULOS_TIPO_FORNECIMENTO} from '@domain/entidades';
+import {useListagemPaginada} from '@/presentation/hooks/useListagemPaginada';
 import {Edit2, Filter, MoreVertical, Trash2} from 'lucide-react';
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {useCallback, useState} from 'react';
 import {Alert, Dropdown} from 'react-bootstrap';
 import {Link} from 'react-router-dom';
-
-const listarFornecedoresUseCase = new ListarFornecedoresUseCase(fornecedorRepositorio);
-const deletarFornecedorUseCase = new DeletarFornecedorUseCase(fornecedorRepositorio);
-
 export function ListarFornecedores() {
-    const {estado, dispatch} = useFornecedores();
+    const {estado, definirCarregando, definirFornecedores, definirPaginacao, removerFornecedor} =
+        useFornecedores();
     const [painelFiltrosAberto, setPainelFiltrosAberto] = useState(false);
     const [filtros, setFiltros] = useState({termo: ''});
     const [termoAplicado, setTermoAplicado] = useState('');
     const [modalAberto, setModalAberto] = useState(false);
-    const [fornecedorParaExcluir, setFornecedorParaExcluir] = useState<FornecedorResponse | null>(null);
+    const [fornecedorParaExcluir, setFornecedorParaExcluir] = useState<FornecedorResponse | null>(
+        null
+    );
     const [estaExcluindo, setEstaExcluindo] = useState(false);
-    const abortControllerRef = useRef<AbortController | null>(null);
-    const [alertaErro, setAlertaErro] = useState<string | null>(null);
 
-    useEffect(() => {
-        if (alertaErro) {
-            const timer = setTimeout(() => setAlertaErro(null), 5000);
-            return () => clearTimeout(timer);
-        }
-    }, [alertaErro]);
-
-    const carregarFornecedores = useCallback(
-        async (busca?: string, pagina?: number) => {
-            if (abortControllerRef.current) {
-                abortControllerRef.current.abort();
-            }
-            abortControllerRef.current = new AbortController();
-
-            dispatch({tipo: 'SET_CARREGANDO', payload: true});
-            setAlertaErro(null);
-            try {
-                const resultado = await listarFornecedoresUseCase.executar(busca, pagina ?? 0, TAMANHO_PAGINA_PADRAO);
-                dispatch({tipo: 'SET_FORNECEDORES', payload: resultado.content});
-                dispatch({
-                    tipo: 'SET_PAGINACAO',
-                    payload: {
-                        totalPaginas: Math.max(resultado.totalPages, 1),
-                        totalRegistros: resultado.totalElements,
-                        tamanhoPagina: TAMANHO_PAGINA_PADRAO,
-                        paginaAtual: resultado.number,
-                    },
-                });
-            } catch {
-                setAlertaErro('Erro ao carregar fornecedores');
-            } finally {
-                dispatch({tipo: 'SET_CARREGANDO', payload: false});
-            }
-        },
-        [dispatch],
+    const buscarFornecedores = useCallback(
+        (busca?: string, pagina?: number) =>
+            fornecedorRepository.listar(busca, pagina ?? 0, TAMANHO_PAGINA_PADRAO),
+        []
     );
 
-    useEffect(() => {
-        carregarFornecedores();
-    }, [carregarFornecedores]);
+    const {
+        alertaErro,
+        setAlertaErro,
+        carregar: carregarFornecedores,
+    } = useListagemPaginada<FornecedorResponse>({
+        buscar: buscarFornecedores,
+        definirCarregando,
+        definirItens: definirFornecedores,
+        definirPaginacao,
+        tamanhoPagina: TAMANHO_PAGINA_PADRAO,
+        mensagemErro: 'Erro ao carregar fornecedores',
+    });
 
     function buscarComFiltros() {
         setTermoAplicado(filtros.termo);
@@ -106,8 +81,8 @@ export function ListarFornecedores() {
         if (!fornecedorParaExcluir) return;
         setEstaExcluindo(true);
         try {
-            await deletarFornecedorUseCase.executar(fornecedorParaExcluir.id);
-            dispatch({tipo: 'REMOVER_FORNECEDOR', payload: fornecedorParaExcluir.id});
+            await fornecedorRepository.deletar(fornecedorParaExcluir.id);
+            removerFornecedor(fornecedorParaExcluir.id);
             fecharModal();
             carregarFornecedores(termoAplicado || undefined, estado.paginaAtual);
         } catch {
@@ -133,7 +108,8 @@ export function ListarFornecedores() {
         {
             chave: 'tipoFornecimento' as keyof FornecedorResponse,
             titulo: 'Fornecimento',
-            render: (fornecedor: FornecedorResponse) => ROTULOS_TIPO_FORNECIMENTO[fornecedor.tipoFornecimento],
+            render: (fornecedor: FornecedorResponse) =>
+                ROTULOS_TIPO_FORNECIMENTO[fornecedor.tipoFornecimento],
         },
         {
             chave: 'telefone' as keyof FornecedorResponse,
@@ -190,7 +166,10 @@ export function ListarFornecedores() {
                 </div>
             </header>
 
-            <MenuFiltrosLateral aberto={painelFiltrosAberto} onFechar={() => setPainelFiltrosAberto(false)}>
+            <MenuFiltrosLateral
+                aberto={painelFiltrosAberto}
+                onFechar={() => setPainelFiltrosAberto(false)}
+            >
                 <PainelFiltro variante="lateral">
                     <PainelFiltroControles>
                         <PainelFiltroCampo id="filtro-fornecedor-termo" label="Busca">
@@ -203,16 +182,23 @@ export function ListarFornecedores() {
                             />
                         </PainelFiltroCampo>
                     </PainelFiltroControles>
-                    <PainelFiltroAcoes onBuscar={buscarComFiltros} onLimpar={limparFiltros}
-                                       carregando={estado.estaCarregando}/>
+                    <PainelFiltroAcoes
+                        onBuscar={buscarComFiltros}
+                        onLimpar={limparFiltros}
+                        carregando={estado.estaCarregando}
+                    />
                 </PainelFiltro>
             </MenuFiltrosLateral>
 
             <Card preencheAltura>
                 <div className={paginaListagemStyles['pagina-listagem__area-card']}>
                     {alertaErro && (
-                        <Alert variant="danger" onClose={() => setAlertaErro(null)} dismissible
-                               className={styles['alerta-fixo']}>
+                        <Alert
+                            variant="danger"
+                            onClose={() => setAlertaErro(null)}
+                            dismissible
+                            className={styles['alerta-fixo']}
+                        >
                             <Alert.Heading>Erro</Alert.Heading>
                             <p>{alertaErro}</p>
                         </Alert>

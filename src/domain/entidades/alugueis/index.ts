@@ -9,3 +9,9 @@ export type {
 } from './Aluguel';
 export type {DevolucaoRequest, DevolucaoResponse, ItemDevolucaoRequest} from './Devolucao';
 export {CondicaoTraje} from './Devolucao';
+export {
+    validarIdAluguel,
+    validarDadosCriacaoAluguel,
+    validarDadosAtualizacaoAluguel,
+    aplicarPadraoFiltrosAluguel,
+} from './regrasAluguel';

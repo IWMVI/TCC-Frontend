@@ -9,7 +9,9 @@ interface CardProps {
 
 export function Card({ titulo, children, className = '', preencheAltura }: CardProps) {
   return (
-    <div className={`${styles.card} ${preencheAltura ? styles['card--altura-toda'] : ''} ${className}`}>
+      <div
+          className={`${styles.card} ${preencheAltura ? styles['card--altura-toda'] : ''} ${className}`}
+      >
       {titulo && (
         <div className={styles.card__header}>
           <h2 className={styles.card__titulo}>{titulo}</h2>

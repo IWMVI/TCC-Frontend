@@ -14,7 +14,7 @@ describe('useImageHandler', () => {
     const { result } = renderHook(() => useImageHandler());
 
     const file = new File(['conteudo da imagem'], 'imagem.jpg', { type: 'image/jpeg' });
-    
+
     act(() => {
       result.current.handleFileChange(file);
     });
@@ -40,9 +40,11 @@ describe('useImageHandler', () => {
     const { result } = renderHook(() => useImageHandler());
 
     const mockFile = new File([''], 'imagem.jpg', { type: 'image/jpeg' });
-    
-    const originalReadAsDataURL = FileReader.prototype.readAsDataURL;
-    jest.spyOn(FileReader.prototype, 'readAsDataURL').mockImplementation(function(this: FileReader) {
+
+      const originalReadAsDataURL = FileReader.prototype.readAsDataURL;
+      jest.spyOn(FileReader.prototype, 'readAsDataURL').mockImplementation(function (
+          this: FileReader
+      ) {
       setTimeout(() => {
         if (this.onerror) {
           this.onerror({} as ProgressEvent<FileReader>);
