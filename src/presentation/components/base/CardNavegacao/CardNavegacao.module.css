@@ -1,0 +1,68 @@
+/* Linha de um livro de registro — não um cartão decorativo */
+.card-navegacao {
+    display: flex;
+    align-items: center;
+    text-align: left;
+    gap: 1.25rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.card-navegacao:first-child {
+    padding-top: 0.25rem;
+}
+
+.card-navegacao:last-child {
+    border-bottom: none;
+}
+
+.card-navegacao__icone {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border: 1px solid var(--latao);
+    border-radius: var(--raio-sm);
+    color: var(--cor-primaria);
+}
+
+.card-navegacao__conteudo {
+    flex: 1;
+    min-width: 0;
+}
+
+.card-navegacao__titulo {
+    font-family: var(--fonte-display);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--card-foreground);
+    margin: 0;
+}
+
+.card-navegacao__descricao {
+    font-size: 0.8125rem;
+    color: var(--muted-foreground);
+    margin: 0.2rem 0 0;
+    line-height: 1.4;
+}
+
+.card-navegacao__acao {
+    flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+    .card-navegacao {
+        flex-wrap: wrap;
+    }
+
+    .card-navegacao__acao {
+        width: 100%;
+        margin-left: calc(3.25rem + 1.25rem);
+    }
+
+    .card-navegacao__acao :global(button) {
+        width: 100%;
+    }
+}

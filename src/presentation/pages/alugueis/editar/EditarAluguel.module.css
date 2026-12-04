@@ -1,0 +1,144 @@
+.editarAluguel {
+  display: flex;
+  flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    padding: 2rem 2rem 0;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+    flex-shrink: 0;
+    margin-bottom: 1.5rem;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.titulo {
+  flex:1;
+
+  h1 {
+    margin: 0;
+    font-size: 2rem;
+    color: var(--foreground);
+  }
+
+  p {
+    margin: 0.5rem 0 0;
+    color: var(--muted-foreground);
+    font-size: 0.95rem;
+  }
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  gap: 2rem;
+    padding-bottom: 1.5rem;
+}
+
+.selecoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  max-width: 100%;
+
+  @media (max-width: 1200px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.secaoCliente,
+.secaoTraje {
+  display: flex;
+  flex-direction: column;
+}
+
+.cardTrajes {
+  max-height: 760px;
+  overflow-y: auto;
+}
+
+.detalhes {
+  width: 100%;
+}
+
+.infoCliente {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  p {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--foreground);
+  }
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+}
+
+.input {
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 0.875rem;
+  background-color: var(--input-background);
+  color: var(--foreground);
+
+  &:focus {
+    outline: none;
+      border-color: var(--latao);
+      box-shadow: 0 0 0 3px rgba(156, 122, 60, 0.18);
+  }
+}
+
+.acoes {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+    flex-shrink: 0;
+    padding: 1rem 0 1.5rem;
+  border-top: 1px solid var(--border);
+    background-color: var(--background);
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+
+    button {
+      width: 100%;
+    }
+  }
+}
+
+.carregando,
+.erro {
+  text-align: center;
+  padding: 2rem;
+  font-size: 1rem;
+  color: var(--muted-foreground);
+}
+
+.erro {
+  color: var(--cor-erro);
+}

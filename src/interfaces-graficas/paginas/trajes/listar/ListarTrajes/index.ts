@@ -1,1 +1,0 @@
-export { ListarTrajes } from '@/interfaces-graficas/paginas/trajes/listar/ListarTrajes/ListarTrajes';

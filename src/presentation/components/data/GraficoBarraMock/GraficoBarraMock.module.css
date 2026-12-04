@@ -1,0 +1,31 @@
+.grafico {
+    width: 100%;
+}
+
+.svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+}
+
+.eixo {
+    stroke: var(--border);
+    stroke-width: 1;
+}
+
+.barra {
+    fill: var(--cor-primaria);
+    opacity: 0.55;
+    transition: opacity 0.15s ease;
+}
+
+.barra:hover {
+    opacity: 0.85;
+}
+
+.rotuloEixo {
+    font-size: 9px;
+    fill: var(--muted-foreground);
+    font-family: var(--fonte-base);
+}

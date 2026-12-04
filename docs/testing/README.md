@@ -48,12 +48,12 @@ src/
 │   └── __tests__/          ← Testes de entidades e regras de domínio
 ├── infrastructure/
 │   └── __tests__/          ← Testes de repositórios e APIs
-└── interfaces-graficas/
-    ├── componentes/
+└── presentation/
+    ├── components/
     │   └── __tests__/      ← Testes de componentes React
-    ├── contextos/
+    ├── contexts/
     │   └── __tests__/      ← Testes de contextos React
-    └── paginas/
+    └── pages/
         └── __tests__/     ← Testes de páginas
 ```
 

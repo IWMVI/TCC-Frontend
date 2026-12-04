@@ -1,0 +1,48 @@
+.badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 7rem;
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+.disponivel {
+    background-color: var(--cor-sucesso-bg);
+    color: var(--cor-sucesso-texto);
+}
+
+.alugado {
+    background-color: var(--cor-info-bg);
+    color: var(--cor-info-texto);
+}
+
+.ativo {
+    background-color: var(--cor-info-bg);
+    color: var(--cor-info-texto);
+}
+
+.atraso {
+    background-color: var(--cor-aviso-bg);
+    color: var(--cor-aviso-texto);
+}
+
+.concluido {
+    background-color: var(--cor-sucesso-bg);
+    color: var(--cor-sucesso-texto);
+}
+
+.cancelado {
+    background-color: var(--cor-erro-bg);
+    color: var(--cor-erro-texto);
+}
+
+.padrao {
+    background-color: var(--muted);
+    color: var(--muted-foreground);
+}

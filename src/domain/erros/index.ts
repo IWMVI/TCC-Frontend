@@ -1,1 +1,2 @@
-export { FalhaValidacao, RecursoNaoEncontrado, FalhaRequisicao, FalhaConexao } from '@/domain/erros/FalhaValidacao';
+export {FalhaValidacao} from '@/domain/erros/comuns/FalhaValidacao';
+export {RecursoNaoEncontrado} from '@/domain/erros/comuns/RecursoNaoEncontrado';

@@ -1,0 +1,529 @@
+.selecionadorTraje {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-height: 680px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.erro {
+    margin: 0;
+    color: var(--cor-erro-texto);
+    font-size: 0.8rem;
+}
+
+/* ── Busca ─────────────────────────────────────────────────────────────────── */
+
+.busca {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+}
+
+.inputComIcone {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input {
+  width: 100%;
+  padding: 0.75rem 2.5rem 0.75rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 0.875rem;
+    background-color: var(--input-background);
+    color: var(--foreground);
+  transition: border-color 0.2s ease;
+
+  &:focus {
+    outline: none;
+      border-color: var(--latao);
+      box-shadow: 0 0 0 3px rgba(156, 122, 60, 0.18);
+  }
+}
+
+.icone {
+  position: absolute;
+  right: 0.75rem;
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+
+/* ── Painel de confirmação ──────────────────────────────────────────────────── */
+
+.trajeTemporario {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: 1rem;
+  background-color: var(--card);
+  border: 1px solid var(--cor-info);
+  border-radius: 8px;
+}
+
+.trajeTemporarioTopo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.infoTraje {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+
+  h4 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--cor-info);
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--muted-foreground);
+  }
+}
+
+.acoes {
+  display: flex;
+  gap: 0.75rem;
+}
+
+/* ── Resultados ─────────────────────────────────────────────────────────────── */
+
+.resultados {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  max-height: 400px;
+  overflow-y: auto;
+
+  h3 {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--foreground);
+  }
+}
+
+.mensagem {
+  margin: 0;
+  padding: 1rem;
+  background-color: var(--background);
+  border-radius: 4px 4px 0 0;
+  text-align: center;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.estadoVazio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1.5rem 0;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+
+    svg {
+        opacity: 0.6;
+    }
+}
+
+.semResultados {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ── Cards de resultado ─────────────────────────────────────────────────────── */
+
+.cardLista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.card {
+  padding: 0.75rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  transition: box-shadow 0.15s ease;
+
+    &:hover {
+        box-shadow: var(--sombra-lg);
+    }
+}
+
+.cardTopo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* ── Foto do traje ──────────────────────────────────────────────────────────── */
+
+.cardFoto {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--background);
+}
+
+.cardFotoImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cardFotoPlaceholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+    color: var(--muted-foreground);
+}
+
+.cardInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.cardNome {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cardMeta {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.cardPreco {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--cor-sucesso);
+}
+
+.cardAcoes {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+/* ── Botão de disponibilidade ───────────────────────────────────────────────── */
+
+.btnDisponibilidade {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.55rem;
+  border: none;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: filter 0.15s ease;
+
+  &:hover { filter: brightness(0.92); }
+}
+
+.btnDisponibilidadeCarregando {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.btnDisponibilidadeLivre {
+  background: var(--cor-sucesso-bg);
+  color: var(--cor-sucesso-texto);
+}
+
+.btnDisponibilidadeOcupado {
+  background: var(--cor-erro-bg);
+  color: var(--cor-erro-texto);
+}
+
+.btnDisponibilidadeIconeCal {
+  opacity: 0.6;
+  margin-left: 0.1rem;
+}
+
+/* ── Popover de calendário (position: fixed, flutua sobre tudo) ─────────────── */
+
+.popover {
+  position: fixed;
+  z-index: 9999;
+  width: 320px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+  padding: 0.875rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  animation: popoverEntrar 0.15s ease;
+}
+
+.popoverBaixo {
+  transform-origin: top left;
+}
+
+.popoverCima {
+  transform-origin: bottom left;
+}
+
+@keyframes popoverEntrar {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1);    }
+}
+
+.popoverTitulo {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--foreground);
+  padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.popoverTituloPontoLivre,
+.popoverTituloPontoOcupado {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.popoverTituloPontoLivre {
+    background-color: var(--cor-sucesso);
+}
+
+.popoverTituloPontoOcupado {
+    background-color: var(--cor-erro);
+}
+
+/* ── Mini calendário ────────────────────────────────────────────────────────── */
+
+.calWrapper {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.calMes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  flex: 1;
+}
+
+.calMesTitulo {
+    font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--muted-foreground);
+  text-align: center;
+    text-transform: capitalize;
+}
+
+.calGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.calDiaSemana {
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+.calVazio { /* espaço vazio */ }
+
+.calDia {
+  font-size: 0.62rem;
+  text-align: center;
+  padding: 2px 1px;
+  border-radius: 3px;
+  line-height: 1.4;
+}
+
+.calDiaPassado  { color: var(--muted-foreground); }
+.calDiaLivre    { background: var(--cor-sucesso-bg); color: var(--cor-sucesso-texto); font-weight: 600; }
+.calDiaOcupado  { background: var(--cor-erro-bg); color: var(--cor-erro-texto); font-weight: 700; }
+.calDiaHoje     { outline: 2px solid var(--cor-info); outline-offset: -1px; border-radius: 3px; }
+
+.calCarregando {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem 0;
+}
+
+.calCarregandoTexto {
+  font-size: 0.78rem;
+  color: var(--muted-foreground);
+}
+
+.calSpinner {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--border);
+  border-top-color: var(--cor-info);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Legenda ────────────────────────────────────────────────────────────────── */
+
+.calLegenda {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding-top: 0.3rem;
+  border-top: 1px solid var(--muted);
+}
+
+.calLegendaLivre,
+.calLegendaOcupado,
+.calLegendaPassado {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.67rem;
+  color: var(--muted-foreground);
+
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+  }
+}
+
+.calLegendaLivre::before   { background: var(--cor-sucesso-bg); }
+.calLegendaOcupado::before { background: var(--cor-erro-bg); }
+.calLegendaPassado::before { background: var(--border); }
+
+/* ── Trajes selecionados ────────────────────────────────────────────────────── */
+
+.itensSelecionados {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  h3 {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--foreground);
+  }
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+.itemLista {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.itemLista .botaoRemover {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.infoItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+}
+
+.nomeTraje {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.detalhes {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+  display: flex;
+  gap: 1rem;
+}
+
+.botaoRemover {
+  padding: 0.5rem;
+    background-color: transparent;
+    color: var(--muted-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--raio-sm);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+
+    &:hover {
+        background-color: var(--cor-erro-bg);
+        color: var(--cor-erro-texto);
+        border-color: var(--cor-erro-borda);
+    }
+}

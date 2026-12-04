@@ -58,16 +58,19 @@ src/
 ├── infrastructure/              # Implementações externas
 │   └── api/                     # Repositórios Axios (Aluguel, Cliente, Traje, Enum)
 │
-├── interfaces-graficas/         # Camada externa (UI)
-│   ├── componentes/             # Botão, Card, Tabela, Modal, Calendário, Layout, …
-│   ├── paginas/                 # alugueis/, clientes/, trajes/, dashboard/
+├── presentation/                # Camada de apresentação (UI)
+│   ├── components/              # Botão, Card, Tabela, Modal, Calendário, Layout, …
+│   ├── contexts/                # Contextos React
+│   ├── pages/                   # alugueis/, clientes/, trajes/, dashboard/
+│   ├── styles/                  # Estilos globais e compartilhados
 │   └── utils/                   # Helpers de formatação, alias de enums
 │
 ├── App.tsx                      # Setup das rotas
 └── main.tsx                     # Entry point Vite/React
 ```
 
-A regra é: **dependências apontam de fora para dentro**. `interfaces-graficas` depende de `application`, que depende de `domain`. `infrastructure` implementa interfaces de `domain` e é injetada pelas páginas.
+A regra é: **dependências apontam de fora para dentro**. `presentation` depende de `application`, que depende de
+`domain`. `infrastructure` implementa interfaces de `domain` e é injetada pelas páginas.
 
 ---
 

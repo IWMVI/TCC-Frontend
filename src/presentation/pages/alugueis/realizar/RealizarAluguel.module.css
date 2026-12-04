@@ -1,0 +1,134 @@
+.realizarAluguel {
+  display: flex;
+  flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    padding: 1rem 1.5rem 0;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+    flex-shrink: 0;
+    margin-bottom: 0.75rem;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.titulo {
+  flex:1;
+
+  h1 {
+    margin: 0;
+    font-size: 2rem;
+    color: var(--foreground);
+  }
+
+  p {
+    margin: 0.5rem 0 0;
+    color: var(--muted-foreground);
+    font-size: 0.95rem;
+  }
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    gap: 1rem;
+    padding-bottom: 1rem;
+}
+
+.selecoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+    gap: 1rem;
+  max-width: 100%;
+
+  @media (max-width: 1200px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.secaoCliente,
+.secaoTraje {
+  display: flex;
+  flex-direction: column;
+    min-height: 280px;
+}
+
+.secaoCliente > *, .secaoTraje > * {
+    flex: 1;
+}
+
+.cardTrajes {
+    max-height: 760px;
+    overflow-y: auto;
+}
+
+.etapaCabecalho {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-bottom: 0.875rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+
+    h2 {
+        margin: 0;
+        font-size: 1.0625rem;
+        color: var(--foreground);
+    }
+}
+
+.numeroEtapa {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background-color: var(--cor-primaria);
+    color: var(--primary-foreground);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    font-family: var(--fonte-display);
+}
+
+.detalhes {
+  width: 100%;
+    flex-shrink: 0;
+}
+
+.selecoes {
+    flex-shrink: 0;
+}
+
+.acoes {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+    flex-shrink: 0;
+    padding: 0.75rem 0 1rem;
+  border-top: 1px solid var(--border);
+    background-color: var(--background);
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+
+    button {
+      width: 100%;
+    }
+  }
+}

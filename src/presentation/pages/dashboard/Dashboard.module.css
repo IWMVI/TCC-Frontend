@@ -1,0 +1,112 @@
+.dashboard {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 2rem;
+    gap: 1.75rem;
+    overflow-y: auto;
+    width: 100%;
+}
+
+.dashboard__boas_vindas {
+    text-align: left;
+}
+
+.dashboard__titulo {
+    font-size: 1.75rem;
+    color: var(--foreground);
+    margin: 0 0 0.35rem;
+}
+
+.dashboard__subtitulo {
+    font-size: 0.9375rem;
+    color: var(--muted-foreground);
+    margin: 0;
+}
+
+.dashboard__aviso {
+    font-size: 0.875rem;
+    color: var(--cor-erro-texto);
+    background-color: var(--cor-erro-bg);
+    border: 1px solid var(--cor-erro-borda);
+    border-radius: var(--raio-sm);
+    padding: 0.625rem 0.875rem;
+    margin: 0;
+}
+
+.dashboard__secao {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.dashboard__secao_titulo {
+    font-size: 0.9375rem;
+    color: var(--muted-foreground);
+    margin: 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.dashboard__grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 0.875rem;
+}
+
+.dashboard__pendente {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1rem 1.125rem;
+    background-color: var(--muted);
+    border: 1px dashed var(--border);
+    border-radius: var(--raio-borda);
+    color: var(--muted-foreground);
+}
+
+.dashboard__pendente svg {
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+    color: var(--cor-aviso);
+}
+
+.dashboard__pendente p {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.dashboard__grafico {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.125rem 1.25rem 0.5rem;
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--raio-borda);
+}
+
+.dashboard__grafico_cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.dashboard__grafico_selo {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: var(--muted-foreground);
+    padding: 0.1875rem 0.5rem;
+    background-color: var(--muted);
+    border-radius: 999px;
+}
+
+@media (max-width: 480px) {
+    .dashboard {
+        padding: 1.25rem;
+    }
+}

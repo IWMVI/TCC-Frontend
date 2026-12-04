@@ -1,7 +1,7 @@
-import { TAMANHO_PAGINA_PADRAO } from '@domain/constants/paginacao';
+import { TAMANHO_PAGINA_PADRAO } from '@domain/constants/comuns/paginacao';
 import { IClienteRepository } from '@domain/interfaces';
 import { ClienteResponse } from '@domain/entidades';
-import { PaginacaoResultado } from '@infrastructure/api/ClienteApiRepository';
+import { PaginacaoResultado } from '@domain/types/PaginacaoResultado';
 
 export class ListarClientesExcluidosUseCase {
   constructor(private readonly clienteRepositorio: IClienteRepository) {}

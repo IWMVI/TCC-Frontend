@@ -1,0 +1,36 @@
+.trajes {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 2rem;
+    gap: 1.25rem;
+    overflow-y: auto;
+}
+
+.trajes__cabecalho {
+    width: 100%;
+    max-width: 560px;
+    text-align: left;
+    margin-bottom: 0.25rem;
+}
+
+.trajes__titulo {
+    font-size: 1.5rem;
+    color: var(--cor-texto);
+    margin: 0 0 0.3rem;
+}
+
+.trajes__subtitulo {
+    font-size: 0.875rem;
+    color: var(--cor-texto-secundario);
+    margin: 0;
+}
+
+.trajes__cards {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 560px;
+    border-top: 1px solid var(--border);
+}

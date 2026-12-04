@@ -1,0 +1,56 @@
+.alerta-fixo {
+    position: fixed !important;
+    top: 1rem !important;
+    right: 1rem !important;
+    z-index: 9999 !important;
+    min-width: 300px !important;
+    box-shadow: var(--sombra-lg) !important;
+    background-color: var(--cor-erro-bg, #f8d7da) !important;
+    border-color: var(--cor-erro-borda, #f5c6cb) !important;
+    color: var(--cor-erro-texto, #721c24) !important;
+}
+
+.listar-fornecedores__acoes {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.listar-fornecedores__acoes :global(.btn).acao-toggle {
+    min-width: 0;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border-radius: var(--raio-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: transparent;
+    border-color: var(--border);
+    color: var(--muted-foreground);
+}
+
+.listar-fornecedores__acoes :global(.btn).acao-toggle:hover,
+.listar-fornecedores__acoes :global(.btn).acao-toggle:focus,
+.listar-fornecedores__acoes :global(.btn).acao-toggle:active,
+.listar-fornecedores__acoes :global(.show) > :global(.btn).acao-toggle {
+    background-color: var(--muted);
+    border-color: var(--muted-foreground);
+    color: var(--foreground);
+}
+
+.listar-fornecedores__acoes :global(.btn).acao-toggle::after {
+    display: none;
+}
+
+.icone-editar {
+    color: var(--cor-info);
+}
+
+.icone-excluir {
+    color: var(--cor-erro);
+}
+
+.acao-texto {
+    margin-left: 0.5rem;
+}

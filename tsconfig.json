@@ -21,7 +21,9 @@
       "@domain/*": ["src/domain/*"],
       "@application/*": ["src/application/*"],
       "@infrastructure/*": ["src/infrastructure/*"],
-      "@interfaces-graficas/*": ["src/interfaces-graficas/*"]
+      "@presentation/*": [
+        "src/presentation/*"
+      ]
     }
   },
   "include": ["src"],

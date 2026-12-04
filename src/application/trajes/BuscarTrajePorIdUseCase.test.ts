@@ -1,7 +1,9 @@
-import { BuscarTrajePorIdUseCase } from '@/application/trajes/BuscarTrajePorIdUseCase';
-import { ITrajeRepository } from '@domain/interfaces';
-import { TrajeResponse } from '@domain/entidades';
-import { FalhaConexao, FalhaRequisicao, RecursoNaoEncontrado } from '@domain/erros';
+import {BuscarTrajePorIdUseCase} from '@/application/trajes/BuscarTrajePorIdUseCase';
+import {ITrajeRepository} from '@domain/interfaces';
+import {TrajeResponse} from '@domain/entidades';
+import {FalhaConexao, FalhaRequisicao} from '@infrastructure/api/shared/erros';
+
+import {RecursoNaoEncontrado} from '@domain/erros';
 
 describe('BuscarTrajePorIdUseCase', () => {
   let mockTrajeRepositorio: jest.Mocked<ITrajeRepository>;

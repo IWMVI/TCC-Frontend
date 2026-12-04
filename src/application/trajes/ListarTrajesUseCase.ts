@@ -1,7 +1,7 @@
-import { TAMANHO_PAGINA_PADRAO } from '@domain/constants/paginacao';
+import { TAMANHO_PAGINA_PADRAO } from '@domain/constants/comuns/paginacao';
 import { ITrajeRepository } from '@domain/interfaces';
 import { TrajeResponse } from '@domain/entidades';
-import { PaginacaoResultado } from '@infrastructure/api/ClienteApiRepository';
+import { PaginacaoResultado } from '@domain/types/PaginacaoResultado';
 
 export class ListarTrajesUseCase {
   constructor(private readonly trajeRepositorio: ITrajeRepository) {}

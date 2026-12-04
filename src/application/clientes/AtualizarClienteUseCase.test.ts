@@ -1,7 +1,9 @@
-import { AtualizarClienteUseCase } from '@/application/clientes/AtualizarClienteUseCase';
-import { IClienteRepository } from '@domain/interfaces';
-import { ClienteRequest, ClienteResponse, SiglaEstado } from '@domain/entidades';
-import { FalhaRequisicao, FalhaConexao, RecursoNaoEncontrado } from '@domain/erros';
+import {AtualizarClienteUseCase} from '@/application/clientes/AtualizarClienteUseCase';
+import {IClienteRepository} from '@domain/interfaces';
+import {ClienteRequest, ClienteResponse, SiglaEstado} from '@domain/entidades';
+import {FalhaConexao, FalhaRequisicao} from '@infrastructure/api/shared/erros';
+
+import {RecursoNaoEncontrado} from '@domain/erros';
 
 describe('AtualizarClienteUseCase', () => {
   let mockClienteRepositorio: jest.Mocked<IClienteRepository>;
@@ -18,9 +20,6 @@ describe('AtualizarClienteUseCase', () => {
       listarExcluidos: jest.fn(),
       listarTodosExcluidos: jest.fn(),
       recuperarCliente: jest.fn(),
-      buscarMedidas: jest.fn(),
-      atualizarMedidasFeminina: jest.fn(),
-      atualizarMedidasMasculina: jest.fn(),
     };
 
     useCase = new AtualizarClienteUseCase(mockClienteRepositorio);
@@ -77,32 +76,30 @@ describe('AtualizarClienteUseCase', () => {
 
     it('deve lançar RecursoNaoEncontrado quando cliente não existir', async () => {
       // Arrange
-      mockClienteRepositorio.atualizar.mockRejectedValue(
-        new FalhaRequisicao('Cliente não encontrado', 404)
-      );
+        mockClienteRepositorio.atualizar.mockRejectedValue(new RecursoNaoEncontrado('Cliente', 999));
 
       // Act & Assert
       await expect(useCase.executar(999, clienteRequest)).rejects.toThrow(RecursoNaoEncontrado);
       expect(mockClienteRepositorio.atualizar).toHaveBeenCalledWith(999, clienteRequest);
     });
 
-    it('deve lançar RecursoNaoEncontrado quando repositório lançar qualquer erro', async () => {
+      it('deve propagar falha de requisição do repositório', async () => {
       // Arrange
       mockClienteRepositorio.atualizar.mockRejectedValue(
         new FalhaRequisicao('Erro ao atualizar cliente', 400)
       );
 
       // Act & Assert
-      await expect(useCase.executar(1, clienteRequest)).rejects.toThrow(RecursoNaoEncontrado);
+          await expect(useCase.executar(1, clienteRequest)).rejects.toThrow(FalhaRequisicao);
       expect(mockClienteRepositorio.atualizar).toHaveBeenCalledWith(1, clienteRequest);
     });
 
-    it('deve lançar RecursoNaoEncontrado quando repositório lançar erro de conexão', async () => {
+      it('deve propagar falha de conexão do repositório', async () => {
       // Arrange
       mockClienteRepositorio.atualizar.mockRejectedValue(new FalhaConexao());
 
       // Act & Assert
-      await expect(useCase.executar(1, clienteRequest)).rejects.toThrow(RecursoNaoEncontrado);
+          await expect(useCase.executar(1, clienteRequest)).rejects.toThrow(FalhaConexao);
     });
 
     it('deve chamar repositório exatamente uma vez', async () => {
@@ -117,3 +114,4 @@ describe('AtualizarClienteUseCase', () => {
     });
   });
 });
+

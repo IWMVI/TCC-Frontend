@@ -1,1 +1,0 @@
-export { FormularioTraje } from '@/interfaces-graficas/paginas/trajes/componentes/FormularioTraje/FormularioTraje';

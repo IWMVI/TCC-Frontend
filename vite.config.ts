@@ -1,8 +1,8 @@
-import { defineConfig } from 'vite';
+import {defineConfig} from 'vite';
 import react from '@vitejs/plugin-react';
 import electron from 'vite-plugin-electron';
 import renderer from 'vite-plugin-electron-renderer';
-import { resolve } from 'path';
+import {resolve} from 'path';
 
 export default defineConfig({
   plugins: [
@@ -51,7 +51,7 @@ export default defineConfig({
       '@domain': resolve(__dirname, 'src/domain'),
       '@application': resolve(__dirname, 'src/application'),
       '@infrastructure': resolve(__dirname, 'src/infrastructure'),
-      '@interfaces-graficas': resolve(__dirname, 'src/interfaces-graficas'),
+        '@presentation': resolve(__dirname, 'src/presentation'),
     },
   },
   build: {

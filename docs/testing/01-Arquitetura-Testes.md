@@ -21,7 +21,7 @@
 ### Teste de Componente
 - Testa renderização e comportamento de componentes React
 - Usa React Testing Library + userEvent
-- Localização: `src/interfaces-graficas/**/__tests__/`
+- Localização: `src/presentation/**/__tests__/`
 
 ### Teste de Hook
 - Testa custom hooks com `renderHook`
@@ -50,7 +50,7 @@ src/
 │   ├── ClienteRepository.ts
 │   └── __tests__/
 │       └── ClienteRepository.test.ts
-└── interfaces-graficas/
+└── presentation/
     └── components/
         ├── ClienteForm.tsx
         └── __tests__/

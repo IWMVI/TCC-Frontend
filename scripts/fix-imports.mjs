@@ -28,9 +28,9 @@ function fixImports(filePath) {
   let content = fs.readFileSync(filePath, 'utf8');
   let changed = false;
 
-  // Regex to match import statements with relative paths that go to domain, application, infrastructure, interfaces-graficas
+    // Regex to match import statements with relative paths that go to domain, application, infrastructure, presentation
   // Handles any number of '../' segments
-  const importRegex = /(from\s+['"])(\.\.\/)+(domain|application|infrastructure|interfaces-graficas)(\/[^'"]*['"])/g;
+    const importRegex = /(from\s+['"])(\.\.\/)+(domain|application|infrastructure|presentation)(\/[^'"]*['"])/g;
 
   const newContent = content.replace(importRegex, (match, prefix, dots, module, suffix) => {
     changed = true;

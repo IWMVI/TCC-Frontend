@@ -1,5 +1,7 @@
-import { isAxiosError } from 'axios';
-import { FalhaConexao, FalhaRequisicao, RecursoNaoEncontrado } from '@domain/erros';
+import {isAxiosError} from 'axios';
+import {FalhaConexao, FalhaRequisicao} from '@infrastructure/api/shared/erros';
+
+import {RecursoNaoEncontrado} from '@domain/erros';
 
 export function tratarErroApi(erro: unknown): never {
   if (isAxiosError(erro)) {
@@ -16,3 +18,4 @@ export function tratarErroApi(erro: unknown): never {
   }
   throw erro;
 }
+

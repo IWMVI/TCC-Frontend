@@ -1,0 +1,113 @@
+.sidebar {
+    width: 15rem;
+    flex-shrink: 0;
+    background-color: var(--card);
+    border-right: 1px solid var(--border);
+    padding: 1rem 0.75rem;
+    overflow-y: auto;
+}
+
+.sidebar__lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.sidebar__link {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 0.75rem;
+    padding: 0.625rem 0.75rem;
+    border: none;
+    border-left: 3px solid transparent;
+    border-radius: 0 var(--raio-sm) var(--raio-sm) 0;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--foreground);
+    text-decoration: none;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+
+.sidebar__link:hover {
+    background-color: var(--muted);
+}
+
+.sidebar__link--ativo {
+    background-color: var(--muted);
+    border-left-color: var(--latao);
+    color: var(--cor-primaria);
+    font-weight: 600;
+}
+
+.sidebar__seta {
+    margin-left: auto;
+    flex-shrink: 0;
+    color: var(--muted-foreground);
+    transition: transform 0.15s ease;
+}
+
+.sidebar__seta--aberta {
+    transform: rotate(180deg);
+}
+
+.sidebar__sublista {
+    list-style: none;
+    margin: 0.125rem 0 0.375rem;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.0625rem;
+}
+
+.sidebar__sublink {
+    display: block;
+    margin-left: 2.5rem;
+    padding: 0.4375rem 0.625rem;
+    border-radius: var(--raio-sm);
+    font-size: 0.8125rem;
+    color: var(--muted-foreground);
+    text-decoration: none;
+    transition: background-color 0.15s,
+    color 0.15s;
+}
+
+.sidebar__sublink:hover {
+    background-color: var(--muted);
+    color: var(--foreground);
+}
+
+.sidebar__sublink--ativo {
+    color: var(--cor-primaria);
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 4rem;
+        padding: 1rem 0.375rem;
+    }
+
+    .sidebar__link {
+        justify-content: center;
+        padding: 0.625rem;
+    }
+
+    .sidebar__link span,
+    .sidebar__seta {
+        display: none;
+    }
+
+    .sidebar__sublista {
+        display: none;
+    }
+}

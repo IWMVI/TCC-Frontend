@@ -1,6 +1,8 @@
-import { DeletarClienteUseCase } from '@/application/clientes/DeletarClienteUseCase';
-import { IClienteRepository } from '@domain/interfaces';
-import { FalhaRequisicao, FalhaConexao, RecursoNaoEncontrado } from '@domain/erros';
+import {DeletarClienteUseCase} from '@/application/clientes/DeletarClienteUseCase';
+import {IClienteRepository} from '@domain/interfaces';
+import {FalhaConexao, FalhaRequisicao} from '@infrastructure/api/shared/erros';
+
+import {RecursoNaoEncontrado} from '@domain/erros';
 
 describe('DeletarClienteUseCase', () => {
   let mockClienteRepositorio: jest.Mocked<IClienteRepository>;
@@ -17,9 +19,6 @@ describe('DeletarClienteUseCase', () => {
       listarExcluidos: jest.fn(),
       listarTodosExcluidos: jest.fn(),
       recuperarCliente: jest.fn(),
-      buscarMedidas: jest.fn(),
-      atualizarMedidasFeminina: jest.fn(),
-      atualizarMedidasMasculina: jest.fn(),
     };
 
     useCase = new DeletarClienteUseCase(mockClienteRepositorio);
@@ -41,32 +40,30 @@ describe('DeletarClienteUseCase', () => {
 
     it('deve lançar RecursoNaoEncontrado quando cliente não existir', async () => {
       // Arrange
-      mockClienteRepositorio.deletar.mockRejectedValue(
-        new FalhaRequisicao('Cliente não encontrado', 404)
-      );
+        mockClienteRepositorio.deletar.mockRejectedValue(new RecursoNaoEncontrado('Cliente', 999));
 
       // Act & Assert
       await expect(useCase.executar(999)).rejects.toThrow(RecursoNaoEncontrado);
       expect(mockClienteRepositorio.deletar).toHaveBeenCalledWith(999);
     });
 
-    it('deve lançar RecursoNaoEncontrado quando repositório lançar qualquer erro', async () => {
+      it('deve propagar falha de requisição do repositório', async () => {
       // Arrange
       mockClienteRepositorio.deletar.mockRejectedValue(
         new FalhaRequisicao('Erro ao deletar cliente', 500)
       );
 
       // Act & Assert
-      await expect(useCase.executar(1)).rejects.toThrow(RecursoNaoEncontrado);
+          await expect(useCase.executar(1)).rejects.toThrow(FalhaRequisicao);
       expect(mockClienteRepositorio.deletar).toHaveBeenCalledWith(1);
     });
 
-    it('deve lançar RecursoNaoEncontrado quando repositório lançar erro de conexão', async () => {
+      it('deve propagar falha de conexão do repositório', async () => {
       // Arrange
       mockClienteRepositorio.deletar.mockRejectedValue(new FalhaConexao());
 
       // Act & Assert
-      await expect(useCase.executar(1)).rejects.toThrow(RecursoNaoEncontrado);
+          await expect(useCase.executar(1)).rejects.toThrow(FalhaConexao);
     });
 
     it('deve chamar repositório exatamente uma vez', async () => {
@@ -81,3 +78,4 @@ describe('DeletarClienteUseCase', () => {
     });
   });
 });
+

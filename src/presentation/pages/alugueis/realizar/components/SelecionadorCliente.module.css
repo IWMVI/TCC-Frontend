@@ -1,0 +1,267 @@
+.selecionadorCliente {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: 0.75rem;
+}
+
+.estadoVazio {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1.5rem 0;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+
+    svg {
+        opacity: 0.6;
+    }
+}
+
+.buscas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+
+    @media (max-width: 768px) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.campoBusca {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--foreground);
+    }
+}
+
+.inputComIcone {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input {
+    width: 100%;
+    padding: 0.75rem 2.5rem 0.75rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--raio-sm);
+    font-size: 0.875rem;
+    background-color: var(--input-background);
+    color: var(--foreground);
+    transition: border-color 0.2s ease;
+
+    &:focus {
+        outline: none;
+        border-color: var(--latao);
+        box-shadow: 0 0 0 3px rgba(156, 122, 60, 0.18);
+    }
+}
+
+.icone {
+    position: absolute;
+    right: 0.75rem;
+    color: var(--muted-foreground);
+    pointer-events: none;
+}
+
+.clienteSelecionado {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0.8rem 0.9rem;
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--cor-primaria);
+    border-radius: var(--raio-sm);
+}
+
+.clienteTopo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.clienteRotulo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.clienteRotulo svg {
+    color: var(--cor-sucesso);
+}
+
+.nomeCliente {
+    overflow: hidden;
+    margin: 0;
+    color: var(--foreground);
+    font-size: 1.05rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dadosCliente {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    color: var(--muted-foreground);
+    font-size: 0.8rem;
+}
+
+.dadosCliente b {
+    margin-right: 0.25rem;
+    color: var(--foreground);
+    font-weight: 500;
+}
+
+.botaoTrocar {
+    flex: 0 0 auto;
+    width: auto;
+    min-height: 30px;
+    padding: 0.25rem 0.55rem;
+    font-size: 0.78rem;
+}
+
+@media (max-width: 520px) {
+    .emailCliente {
+        overflow-wrap: anywhere;
+    }
+}
+
+.botaoSelecionar {
+    width: auto;
+    min-height: 30px;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+.erro {
+    margin: 0;
+    color: var(--cor-erro-texto);
+    font-size: 0.8rem;
+}
+
+.listaResultados {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-height: calc(3 * 3.75rem + 2 * 0.5rem);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    list-style: none;
+}
+
+.itemResultado {
+    display: flex;
+    flex: 0 0 3.75rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-width: 0;
+    min-height: 3.75rem;
+    padding: 0.5rem 0.75rem;
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--raio-sm);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+
+    &:hover {
+        border-color: var(--latao);
+        background-color: var(--accent);
+    }
+}
+
+.dadosResultado {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+    text-align: left;
+}
+
+.nomeResultado {
+    overflow: hidden;
+    color: var(--foreground);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.documentoResultado {
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.resultados {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1rem;
+    background-color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: var(--raio-sm);
+    max-height: min(24rem, 42vh);
+    overflow: auto;
+    overscroll-behavior: contain;
+
+    h3 {
+        margin: 0;
+        font-size: 0.95rem;
+        color: var(--foreground);
+        flex-shrink: 0;
+        padding: 0.25rem 0;
+        background-color: var(--muted);
+    }
+}
+
+@media (max-width: 420px) {
+    .itemResultado {
+        gap: 0.4rem;
+        padding: 0.55rem;
+    }
+
+    .botaoSelecionar {
+        padding-inline: 0.4rem;
+    }
+}
+
+.mensagem {
+    margin: 0;
+    padding: 1rem;
+    background-color: var(--muted);
+    border-radius: var(--raio-sm) var(--raio-sm) 0 0;
+    text-align: center;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    flex: 1;
+}
+
+.semResultados {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+}

@@ -1,0 +1,98 @@
+.detalhesAluguel {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Layout principal: campos à esquerda, resumo à direita */
+.conteudo {
+  display: grid;
+    grid-template-columns: 1fr minmax(220px, 15rem);
+    gap: 1rem;
+    align-items: stretch;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Coluna esquerda: linha de campos + observações */
+.campos {
+  display: flex;
+  flex-direction: column;
+    gap: 0.75rem;
+}
+
+.avisoReservas {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8rem;
+  color: var(--cor-erro-texto);
+  background: var(--cor-erro-bg);
+    border-radius: var(--raio-sm);
+}
+
+/* Linha com os 4 campos lado a lado */
+.linhacampos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+    gap: 0.35rem;
+
+  label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+}
+
+.input,
+.textarea,
+select.input {
+    padding: 0.625rem 0.75rem;
+  border: 1px solid var(--border);
+    border-radius: var(--raio-sm);
+  font-size: 0.875rem;
+  background-color: var(--input-background);
+  color: var(--foreground);
+  transition: border-color 0.2s ease;
+
+  &::placeholder {
+    color: var(--muted-foreground);
+  }
+
+  &:focus {
+    outline: none;
+      border-color: var(--latao);
+      box-shadow: 0 0 0 3px rgba(156, 122, 60, 0.18);
+  }
+}
+
+.textarea {
+    min-height: 64px;
+  resize: vertical;
+}
+
+select.input {
+    height: 2.625rem;
+    padding: 0.625rem 0.75rem;
+}
+
+.erro {
+    margin: 0;
+    color: var(--cor-erro-texto);
+    font-size: 0.8rem;
+}
+

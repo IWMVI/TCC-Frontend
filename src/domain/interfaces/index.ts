@@ -1,3 +1,4 @@
-export type { IClienteRepository } from '@/domain/interfaces/IClienteRepository';
-export type { ITrajeRepository } from '@/domain/interfaces/ITrajeRepository';
-export type { IAluguelRepository, FiltrosAluguel } from '@/domain/interfaces/IAluguelRepository';
+export * from '@/domain/interfaces/alugueis';
+export * from '@/domain/interfaces/clientes';
+export * from '@/domain/interfaces/fornecedores';
+export * from '@/domain/interfaces/trajes';

@@ -1,7 +1,7 @@
-import { CriarClienteUseCase } from '@/application/clientes/CriarClienteUseCase';
-import { IClienteRepository } from '@domain/interfaces';
-import { ClienteRequest, ClienteResponse, SiglaEstado } from '@domain/entidades';
-import { FalhaConexao, FalhaRequisicao } from '@domain/erros';
+import {CriarClienteUseCase} from '@/application/clientes/CriarClienteUseCase';
+import {IClienteRepository} from '@domain/interfaces';
+import {ClienteRequest, ClienteResponse, SiglaEstado} from '@domain/entidades';
+import {FalhaConexao, FalhaRequisicao} from '@infrastructure/api/shared/erros';
 
 describe('CriarClienteUseCase', () => {
   let mockClienteRepositorio: jest.Mocked<IClienteRepository>;
@@ -18,9 +18,6 @@ describe('CriarClienteUseCase', () => {
       listarExcluidos: jest.fn(),
       listarTodosExcluidos: jest.fn(),
       recuperarCliente: jest.fn(),
-      buscarMedidas: jest.fn(),
-      atualizarMedidasFeminina: jest.fn(),
-      atualizarMedidasMasculina: jest.fn(),
     };
 
     useCase = new CriarClienteUseCase(mockClienteRepositorio);

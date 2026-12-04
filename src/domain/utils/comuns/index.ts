@@ -1,0 +1,1 @@
+export {normalizarDataIso} from './dataIso';

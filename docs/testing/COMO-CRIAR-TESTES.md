@@ -48,7 +48,7 @@ src/
 │   ├── Cliente.ts
 │   └── __tests__/
 │       └── Cliente.test.ts             ← aqui
-└── interfaces-graficas/
+└── presentation/
     ├── components/
     │   ├── ClienteForm.tsx
     │   └── __tests__/
@@ -115,7 +115,7 @@ describe('ClienteService', () => {
 ### Teste de Componente React
 
 ```tsx
-// src/interfaces-graficas/componentes/ClienteForm/ClienteForm.test.tsx
+// src/presentation/components/ClienteForm/ClienteForm.test.tsx
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ClienteForm } from '../ClienteForm'

@@ -1,7 +1,9 @@
-import { BuscarClientePorIdUseCase } from '@/application/clientes/BuscarClientePorIdUseCase';
-import { IClienteRepository } from '@domain/interfaces';
-import { ClienteResponse, SiglaEstado } from '@domain/entidades';
-import { FalhaRequisicao, FalhaConexao, RecursoNaoEncontrado } from '@domain/erros';
+import {BuscarClientePorIdUseCase} from '@/application/clientes/BuscarClientePorIdUseCase';
+import {IClienteRepository} from '@domain/interfaces';
+import {ClienteResponse, SiglaEstado} from '@domain/entidades';
+import {FalhaConexao, FalhaRequisicao} from '@infrastructure/api/shared/erros';
+
+import {RecursoNaoEncontrado} from '@domain/erros';
 
 describe('BuscarClientePorIdUseCase', () => {
   let mockClienteRepositorio: jest.Mocked<IClienteRepository>;
@@ -18,9 +20,6 @@ describe('BuscarClientePorIdUseCase', () => {
       listarExcluidos: jest.fn(),
       listarTodosExcluidos: jest.fn(),
       recuperarCliente: jest.fn(),
-      buscarMedidas: jest.fn(),
-      atualizarMedidasFeminina: jest.fn(),
-      atualizarMedidasMasculina: jest.fn(),
     };
 
     useCase = new BuscarClientePorIdUseCase(mockClienteRepositorio);
@@ -61,32 +60,30 @@ describe('BuscarClientePorIdUseCase', () => {
 
     it('deve lançar RecursoNaoEncontrado quando cliente não existir', async () => {
       // Arrange
-      mockClienteRepositorio.buscarPorId.mockRejectedValue(
-        new FalhaRequisicao('Cliente não encontrado', 404)
-      );
+        mockClienteRepositorio.buscarPorId.mockRejectedValue(new RecursoNaoEncontrado('Cliente', 999));
 
       // Act & Assert
       await expect(useCase.executar(999)).rejects.toThrow(RecursoNaoEncontrado);
       expect(mockClienteRepositorio.buscarPorId).toHaveBeenCalledWith(999);
     });
 
-    it('deve lançar RecursoNaoEncontrado quando repositório lançar qualquer erro', async () => {
+      it('deve propagar falha de requisição do repositório', async () => {
       // Arrange
       mockClienteRepositorio.buscarPorId.mockRejectedValue(
         new FalhaRequisicao('Erro ao buscar cliente', 500)
       );
 
       // Act & Assert
-      await expect(useCase.executar(1)).rejects.toThrow(RecursoNaoEncontrado);
+          await expect(useCase.executar(1)).rejects.toThrow(FalhaRequisicao);
       expect(mockClienteRepositorio.buscarPorId).toHaveBeenCalledWith(1);
     });
 
-    it('deve lançar RecursoNaoEncontrado quando repositório lançar erro de conexão', async () => {
+      it('deve propagar falha de conexão do repositório', async () => {
       // Arrange
       mockClienteRepositorio.buscarPorId.mockRejectedValue(new FalhaConexao());
 
       // Act & Assert
-      await expect(useCase.executar(1)).rejects.toThrow(RecursoNaoEncontrado);
+          await expect(useCase.executar(1)).rejects.toThrow(FalhaConexao);
     });
 
     it('deve chamar repositório exatamente uma vez', async () => {
@@ -101,3 +98,4 @@ describe('BuscarClientePorIdUseCase', () => {
     });
   });
 });
+

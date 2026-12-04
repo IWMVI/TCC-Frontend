@@ -30,6 +30,7 @@
     "artifactName": "${productName}-${version}.${ext}"
   },
   "linux": {
+    "category": "Utility",
     "target": ["AppImage"],
     "artifactName": "${productName}-${version}.${ext}"
   }

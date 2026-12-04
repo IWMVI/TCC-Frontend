@@ -1,0 +1,85 @@
+.pagina {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 2rem;
+    gap: 1.5rem;
+    overflow-y: auto;
+    width: 100%;
+}
+
+.cabecalho {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.cabecalho h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    color: var(--foreground);
+}
+
+.cabecalho p {
+    margin: 0.25rem 0 0;
+    color: var(--muted-foreground);
+    font-size: 0.9rem;
+}
+
+.botaoEditar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    background: transparent;
+    color: var(--muted-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--raio-sm);
+    cursor: not-allowed;
+}
+
+.matrizWrapper {
+    overflow-x: auto;
+}
+
+.matriz {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.matriz th,
+.matriz td {
+    padding: 0.625rem 1rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.875rem;
+}
+
+.matriz th {
+    color: var(--muted-foreground);
+    font-weight: 600;
+    border-bottom: 2px solid var(--latao);
+}
+
+.matrizPerfil {
+    text-align: left;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.matrizCelula {
+    display: table-cell;
+}
+
+.iconePermitido {
+    color: var(--cor-sucesso);
+}
+
+.iconeNegado {
+    color: var(--muted-foreground);
+    opacity: 0.5;
+}

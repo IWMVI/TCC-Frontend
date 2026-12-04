@@ -1,0 +1,50 @@
+.cartao {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 1rem 1.125rem;
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--raio-borda);
+}
+
+.cartao--aviso {
+    border-color: var(--cor-aviso-borda);
+    background-color: var(--cor-aviso-bg);
+}
+
+.cartao__icone {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--latao);
+    border-radius: var(--raio-sm);
+    color: var(--cor-primaria);
+}
+
+.cartao--aviso .cartao__icone {
+    border-color: var(--cor-aviso);
+    color: var(--cor-aviso-texto);
+}
+
+.cartao__conteudo {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.cartao__valor {
+    font-size: 1.625rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--card-foreground);
+    line-height: 1.15;
+}
+
+.cartao__rotulo {
+    font-size: 0.8125rem;
+    color: var(--muted-foreground);
+}

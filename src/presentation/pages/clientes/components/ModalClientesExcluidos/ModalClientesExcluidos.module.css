@@ -1,0 +1,44 @@
+.conteudo {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.descricao {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+}
+
+.mensagemErro {
+    margin: 0;
+    font-size: 0.875rem;
+}
+
+.tabelaWrapper {
+    max-height: 50vh;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--raio-borda);
+}
+
+.botaoRecuperar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    background: transparent;
+    color: var(--cor-sucesso);
+    border: 1px solid var(--border);
+    border-radius: var(--raio-sm);
+    cursor: pointer;
+    transition: background-color 0.15s,
+    border-color 0.15s;
+}
+
+.botaoRecuperar:hover {
+    background-color: var(--cor-sucesso-bg);
+    border-color: var(--cor-sucesso);
+}

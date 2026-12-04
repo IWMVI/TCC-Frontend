@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 
-const SRC_DIR = path.join(path.dirname(new URL(import.meta.url).pathname, '..', 'src');
+const SRC_DIR = path.join(path.dirname(new URL(import.meta.url).pathname, '..', 'src'));
 
 function walkDir(dir, callback) {
   try {

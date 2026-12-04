@@ -1,8 +1,8 @@
-import { ListarClientesUseCase } from '@/application/clientes/ListarClientesUseCase';
-import { IClienteRepository } from '@domain/interfaces';
-import { ClienteResponse, SiglaEstado } from '@domain/entidades';
-import { PaginacaoResultado } from '@infrastructure/api/ClienteApiRepository';
-import { FalhaConexao, FalhaRequisicao } from '@domain/erros';
+import {ListarClientesUseCase} from '@/application/clientes/ListarClientesUseCase';
+import {IClienteRepository} from '@domain/interfaces';
+import {ClienteResponse, SiglaEstado} from '@domain/entidades';
+import {PaginacaoResultado} from '@domain/types/PaginacaoResultado';
+import {FalhaConexao, FalhaRequisicao} from '@infrastructure/api/shared/erros';
 
 describe('ListarClientesUseCase', () => {
   let mockClienteRepositorio: jest.Mocked<IClienteRepository>;
@@ -19,9 +19,6 @@ describe('ListarClientesUseCase', () => {
       listarExcluidos: jest.fn(),
       listarTodosExcluidos: jest.fn(),
       recuperarCliente: jest.fn(),
-      buscarMedidas: jest.fn(),
-      atualizarMedidasFeminina: jest.fn(),
-      atualizarMedidasMasculina: jest.fn(),
     };
 
     useCase = new ListarClientesUseCase(mockClienteRepositorio);

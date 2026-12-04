@@ -1,0 +1,71 @@
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 2rem;
+    max-width: 820px;
+    width: 100%;
+
+    @media (max-width: 640px) {
+        padding: 1.25rem;
+    }
+}
+
+.titulo {
+    margin: 0;
+    font-size: 1.5rem;
+    color: var(--foreground);
+}
+
+.erroEnvio {
+    padding: 0.625rem 0.875rem;
+    background-color: var(--cor-erro-bg);
+    border: 1px solid var(--cor-erro-borda);
+    border-radius: var(--raio-sm);
+    color: var(--cor-erro-texto);
+    font-size: 0.875rem;
+}
+
+.grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1rem;
+}
+
+.campoSelect {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+
+    label {
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: var(--cor-texto);
+    }
+
+    select {
+        width: 100%;
+        padding: 0.625rem 0.875rem;
+        border: 1px solid var(--cor-borda);
+        border-radius: var(--raio-sm);
+        font-size: 1rem;
+        font-family: var(--fonte-base);
+        background-color: var(--input-background);
+        color: var(--foreground);
+        transition: border-color 0.2s,
+        box-shadow 0.2s;
+    }
+
+    select:focus {
+        outline: none;
+        border-color: var(--latao);
+        box-shadow: 0 0 0 3px rgba(156, 122, 60, 0.18);
+    }
+}
+
+.rodape {
+    display: flex;
+    gap: 1rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border);
+}
