@@ -19,21 +19,18 @@ import {mascararCpfCnpj, mascararTelefone} from '@/presentation/utils/formatacoe
 import {TAMANHO_PAGINA_PADRAO} from '@domain/constants/comuns/paginacao';
 import {FornecedorResponse, ROTULOS_TIPO_FORNECIMENTO} from '@domain/entidades';
 import {useListagemPaginada} from '@/presentation/hooks/useListagemPaginada';
+import {useExclusaoComConfirmacao} from '@/presentation/hooks/useExclusaoComConfirmacao';
 import {Edit2, Filter, MoreVertical, Trash2} from 'lucide-react';
 import {useCallback, useState} from 'react';
 import {Alert, Dropdown} from 'react-bootstrap';
 import {Link} from 'react-router-dom';
+
 export function ListarFornecedores() {
     const {estado, definirCarregando, definirFornecedores, definirPaginacao, removerFornecedor} =
         useFornecedores();
     const [painelFiltrosAberto, setPainelFiltrosAberto] = useState(false);
     const [filtros, setFiltros] = useState({termo: ''});
     const [termoAplicado, setTermoAplicado] = useState('');
-    const [modalAberto, setModalAberto] = useState(false);
-    const [fornecedorParaExcluir, setFornecedorParaExcluir] = useState<FornecedorResponse | null>(
-        null
-    );
-    const [estaExcluindo, setEstaExcluindo] = useState(false);
 
     const buscarFornecedores = useCallback(
         (busca?: string, pagina?: number) =>
@@ -67,31 +64,23 @@ export function ListarFornecedores() {
         carregarFornecedores(undefined, 0);
     }
 
-    function abrirModalExclusao(fornecedor: FornecedorResponse) {
-        setFornecedorParaExcluir(fornecedor);
-        setModalAberto(true);
-    }
-
-    function fecharModal() {
-        setModalAberto(false);
-        setFornecedorParaExcluir(null);
-    }
-
-    async function confirmarExclusao() {
-        if (!fornecedorParaExcluir) return;
-        setEstaExcluindo(true);
-        try {
-            await fornecedorRepository.deletar(fornecedorParaExcluir.id);
-            removerFornecedor(fornecedorParaExcluir.id);
-            fecharModal();
+    const {
+        itemParaExcluir: fornecedorParaExcluir,
+        modalAberto,
+        estaExcluindo,
+        abrirModalExclusao,
+        fecharModal,
+        confirmarExclusao,
+    } = useExclusaoComConfirmacao<FornecedorResponse>({
+        deletar: (id) => fornecedorRepository.deletar(id),
+        aoExcluirComSucesso: (fornecedor) => {
+            removerFornecedor(fornecedor.id);
             carregarFornecedores(termoAplicado || undefined, estado.paginaAtual);
-        } catch {
-            fecharModal();
+        },
+        aoFalharExclusao: () => {
             setAlertaErro('Não foi possível excluir o fornecedor. Tente novamente mais tarde.');
-        } finally {
-            setEstaExcluindo(false);
-        }
-    }
+        },
+    });
 
     function handlePageChange(pagina: number) {
         carregarFornecedores(termoAplicado || undefined, pagina);

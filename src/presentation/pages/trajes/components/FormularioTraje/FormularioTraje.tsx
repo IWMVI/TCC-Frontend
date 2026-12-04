@@ -5,13 +5,10 @@ import {Eye, X} from 'lucide-react';
 import {Botao} from '@presentation/components/base/Botao';
 import {ModalVisualizacaoImagem} from '@presentation/components/feedback/ModalVisualizacaoImagem';
 import {LoadingState} from '@presentation/components/feedback/LoadingState';
-import {TrajeRequest} from '@domain/entidades';
+import {TrajeRequest, validarDadosTraje} from '@domain/entidades';
+import {FalhaValidacao} from '@domain/erros';
 import type {EnumValues} from '@domain/types';
-import {
-    formatarValorDigitado,
-    useFormTraje,
-    useImageHandler,
-} from '@presentation/pages/trajes/hooks';
+import {formatarValorDigitado, useFormTraje, useImageHandler,} from '@presentation/pages/trajes/hooks';
 import styles from '@/presentation/pages/trajes/components/FormularioTraje/FormularioTraje.module.css';
 
 interface FormularioTrajeProps {
@@ -23,19 +20,6 @@ interface FormularioTrajeProps {
   modoModal?: boolean;
   onCancel?: () => void;
 }
-
-const MENSAGENS_VALIDACAO = {
-  nomeObrigatorio: 'Nome é obrigatório',
-  tecidoObrigatorio: 'Tecido é obrigatório',
-  tipoObrigatorio: 'Tipo do traje é obrigatório',
-  tamanhoObrigatorio: 'Tamanho é obrigatório',
-  corObrigatoria: 'Cor é obrigatória',
-  texturaObrigatoria: 'Textura é obrigatória',
-  statusObrigatorio: 'Status é obrigatório',
-  sexoObrigatorio: 'Sexo é obrigatório',
-  condicaoObrigatoria: 'Condição é obrigatória',
-  precoInvalido: 'Preço deve ser maior que zero',
-} as const;
 
 const TIPOS_POR_GENERO: Record<string, string[]> = {
   Masculino: ['Blazer', 'Smoking', 'Paletó', 'Terno', 'Fraque'],
@@ -97,24 +81,17 @@ export function FormularioTraje({
 
     const validar = useCallback(
         (dados: TrajeRequest): boolean => {
-            const erros: Partial<Record<keyof TrajeRequest, string>> = {};
-
-            if (!dados.nome?.trim()) erros.nome = MENSAGENS_VALIDACAO.nomeObrigatorio;
-            if (!dados.tecido) erros.tecido = MENSAGENS_VALIDACAO.tecidoObrigatorio;
-            if (!dados.tipo) erros.tipo = MENSAGENS_VALIDACAO.tipoObrigatorio;
-            if (!dados.tamanho) erros.tamanho = MENSAGENS_VALIDACAO.tamanhoObrigatorio;
-            if (!dados.cor) erros.cor = MENSAGENS_VALIDACAO.corObrigatoria;
-            if (!dados.textura) erros.textura = MENSAGENS_VALIDACAO.texturaObrigatoria;
-            if (!dados.status) erros.status = MENSAGENS_VALIDACAO.statusObrigatorio;
-            if (!dados.genero) erros.genero = MENSAGENS_VALIDACAO.sexoObrigatorio;
-            if (!dados.condicao) erros.condicao = MENSAGENS_VALIDACAO.condicaoObrigatoria;
-            if (dados.valorItem <= 0) erros.valorItem = MENSAGENS_VALIDACAO.precoInvalido;
-
-            Object.entries(erros).forEach(([campo, mensagem]) => {
-                setErro(campo as keyof TrajeRequest, mensagem);
-            });
-
-            return Object.keys(erros).length === 0;
+            try {
+                validarDadosTraje(dados);
+                return true;
+            } catch (falha) {
+                if (falha instanceof FalhaValidacao) {
+                    Object.entries(falha.erros).forEach(([campo, mensagens]) => {
+                        setErro(campo as keyof TrajeRequest, mensagens[0]);
+                    });
+                }
+                return false;
+            }
         },
         [setErro]
     );

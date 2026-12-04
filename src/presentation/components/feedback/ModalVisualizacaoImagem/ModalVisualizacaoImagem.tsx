@@ -1,7 +1,8 @@
 import {useRef, useState} from 'react';
 import styles from '@/presentation/components/feedback/ModalVisualizacaoImagem/ModalVisualizacaoImagem.module.css';
 import {Modal} from '@/presentation/components/feedback/Modal/Modal';
-import {Trash2, Upload, X} from 'lucide-react';
+import {ModalFormulario} from '@/presentation/components/feedback/ModalFormulario/ModalFormulario';
+import {Trash2, Upload} from 'lucide-react';
 
 interface ModalVisualizacaoImagemProps {
   imagemUrl: string | null | undefined;
@@ -85,64 +86,54 @@ export function ModalVisualizacaoImagem({
 
   return (
     <>
-      <div className={styles.modal__overlay} onClick={aoFechar}>
-        <div className={styles.modal__container} onClick={(e) => e.stopPropagation()}>
-          <div className={styles.modal__header}>
-            <h2 className={styles.modal__titulo}>Imagem do Traje</h2>
-            <span className={styles.modal__nome}>{trajeNome}</span>
-            <button
-              type="button"
-              className={styles.modal__fechar}
-              onClick={aoFechar}
-              title="Fechar"
-            >
-              <X size={20} />
-            </button>
-          </div>
-
-          <div className={styles.modal__body}>
-            <div className={styles.modal__imagemContainer}>
-              {imagemUrl ? (
-                <img
+      <ModalFormulario
+          titulo="Imagem do Traje"
+          subtitulo={trajeNome}
+          estaAberto={estaAberto}
+          aoFechar={aoFechar}
+          centralizarConteudo
+          larguraMaxima="90vw"
+      >
+        <div className={styles.modal__imagemContainer}>
+          {imagemUrl ? (
+              <img
                   src={imagemUrl}
                   alt={`Imagem do traje ${trajeNome}`}
                   className={styles.modal__imagem}
-                />
-              ) : (
-                <div className={styles.modal__semImagem}>
-                  <p>Sem imagem cadastrada</p>
-                </div>
-              )}
-            </div>
-          </div>
+              />
+          ) : (
+              <div className={styles.modal__semImagem}>
+                <p>Sem imagem cadastrada</p>
+              </div>
+          )}
+        </div>
 
-          <div className={styles.modal__footer}>
-            <label className={styles.modal__botaoUpload}>
-              <Upload size={18} />
-              <span>{imagemUrl ? 'Trocar Imagem' : 'Adicionar Imagem'}</span>
-              <input
+        <div className={styles.modal__footer}>
+          <label className={styles.modal__botaoUpload}>
+            <Upload size={18}/>
+            <span>{imagemUrl ? 'Trocar Imagem' : 'Adicionar Imagem'}</span>
+            <input
                 ref={inputFileRef}
                 type="file"
                 accept="image/*"
                 onChange={handleFileChange}
                 className={styles.modal__inputFile}
-              />
-            </label>
+            />
+          </label>
 
-            {imagemUrl && (
+          {imagemUrl && (
               <button
-                type="button"
-                className={styles.modal__botaoRemover}
-                onClick={handleRemover}
-                title="Remover imagem"
+                  type="button"
+                  className={styles.modal__botaoRemover}
+                  onClick={handleRemover}
+                  title="Remover imagem"
               >
-                <Trash2 size={18} />
+                <Trash2 size={18}/>
                 <span>Remover</span>
               </button>
-            )}
-          </div>
+          )}
         </div>
-      </div>
+      </ModalFormulario>
 
       <Modal
         titulo={tipoConfirmacao === 'remocao' ? 'Confirmar Remoção' : 'Confirmar Alteração'}

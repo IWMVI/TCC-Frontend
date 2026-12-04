@@ -8,8 +8,8 @@ interface Paginacao {
     paginaAtual: number;
 }
 
-interface OpcoesListagemPaginada<T> {
-    buscar: (busca: string | undefined, pagina: number) => Promise<PaginacaoResultado<T>>;
+interface OpcoesListagemPaginada<T, C = string | undefined> {
+    buscar: (criterio: C | undefined, pagina: number) => Promise<PaginacaoResultado<T>>;
     definirCarregando: (carregando: boolean) => void;
     definirItens: (itens: T[]) => void;
     definirPaginacao: (paginacao: Paginacao) => void;
@@ -18,19 +18,21 @@ interface OpcoesListagemPaginada<T> {
 }
 
 /**
- * Carrega uma listagem paginada (busca + paginação + carregando/erro),
- * ignorando respostas de requisições já superadas por uma busca mais
- * recente. Compartilhado pelas páginas de listagem de clientes e
- * fornecedores, que repetiam essa mesma orquestração com AbortController.
+ * Carrega uma listagem paginada (critério de busca + paginação +
+ * carregando/erro), ignorando respostas de requisições já superadas por uma
+ * busca mais recente. O critério é genérico (termo de busca em texto,
+ * objeto de filtros, etc.) para ser compartilhado pelas páginas de listagem
+ * de clientes, fornecedores e aluguéis, que repetiam essa mesma orquestração
+ * com AbortController.
  */
-export function useListagemPaginada<T>({
+export function useListagemPaginada<T, C = string | undefined>({
                                            buscar,
                                            definirCarregando,
                                            definirItens,
                                            definirPaginacao,
                                            tamanhoPagina,
                                            mensagemErro,
-                                       }: OpcoesListagemPaginada<T>) {
+                                                               }: OpcoesListagemPaginada<T, C>) {
     const [alertaErro, setAlertaErro] = useState<string | null>(null);
     const abortControllerRef = useRef<AbortController | null>(null);
 
@@ -41,7 +43,7 @@ export function useListagemPaginada<T>({
     }, [alertaErro]);
 
     const carregar = useCallback(
-        async (busca?: string, pagina?: number) => {
+        async (criterio?: C, pagina?: number) => {
             abortControllerRef.current?.abort();
             abortControllerRef.current = new AbortController();
             const signal = abortControllerRef.current.signal;
@@ -49,7 +51,7 @@ export function useListagemPaginada<T>({
             definirCarregando(true);
             setAlertaErro(null);
             try {
-                const resultado = await buscar(busca, pagina ?? 0);
+                const resultado = await buscar(criterio, pagina ?? 0);
                 if (!signal.aborted) {
                     definirItens(resultado.content);
                     definirPaginacao({

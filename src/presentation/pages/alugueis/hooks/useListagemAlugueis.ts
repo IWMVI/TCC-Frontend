@@ -1,13 +1,9 @@
 import {aluguelRepository} from '@presentation/dependencies/alugueis';
-import {
-    aplicarPadraoFiltrosAluguel,
-    AluguelResponse,
-    StatusAluguel,
-    validarIdAluguel,
-} from '@domain/entidades';
+import {AluguelResponse, aplicarPadraoFiltrosAluguel, validarIdAluguel} from '@domain/entidades';
 import {FiltrosAluguel} from '@domain/interfaces';
 import {TAMANHO_PAGINA_PADRAO} from '@domain/constants/comuns/paginacao';
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {useListagemPaginada} from '@/presentation/hooks/useListagemPaginada';
+import {useCallback, useEffect, useState} from 'react';
 
 export function useListagemAlugueis() {
     const [alugueis, setAlugueis] = useState<AluguelResponse[]>([]);
@@ -17,65 +13,39 @@ export function useListagemAlugueis() {
     const [totalRegistros, setTotalRegistros] = useState(0);
     const [tamanhoPagina, setTamanhoPagina] = useState(TAMANHO_PAGINA_PADRAO);
     const [alertaSucesso, setAlertaSucesso] = useState<string | null>(null);
-    const [alertaErro, setAlertaErro] = useState<string | null>(null);
-
-    const abortControllerRef = useRef<AbortController | null>(null);
 
     useEffect(() => {
-        if (alertaSucesso || alertaErro) {
-            const timer = setTimeout(() => {
-                setAlertaSucesso(null);
-                setAlertaErro(null);
-            }, 5000);
-            return () => clearTimeout(timer);
-        }
-    }, [alertaSucesso, alertaErro]);
+        if (!alertaSucesso) return;
+        const timer = setTimeout(() => setAlertaSucesso(null), 5000);
+        return () => clearTimeout(timer);
+    }, [alertaSucesso]);
 
-    const carregarAluguel = useCallback(async (filtros: FiltrosAluguel, pagina = 0) => {
-        if (abortControllerRef.current) {
-            abortControllerRef.current.abort();
-        }
-
-        abortControllerRef.current = new AbortController();
-        const signal = abortControllerRef.current.signal;
-
-        setEstaCarregando(true);
-        try {
-            const resultado = await aluguelRepository.listarComFiltros(
-                aplicarPadraoFiltrosAluguel(filtros),
+    const buscarAlugueis = useCallback(
+        (filtros: FiltrosAluguel | undefined, pagina: number) =>
+            aluguelRepository.listarComFiltros(
+                aplicarPadraoFiltrosAluguel(filtros ?? {}),
                 pagina,
                 TAMANHO_PAGINA_PADRAO
-            );
+            ),
+        []
+    );
 
-            if (!signal.aborted) {
-                setAlugueis(resultado.content);
-                setTotalPaginas(Math.max(resultado.totalPages, 1));
-                setTotalRegistros(resultado.totalElements);
-                setTamanhoPagina(TAMANHO_PAGINA_PADRAO);
-                setPaginaAtual(resultado.number);
-            }
-        } catch (erro) {
-            if (erro instanceof Error && erro.name !== 'AbortError') {
-                setAlertaErro('Erro ao carregar aluguéis');
-            }
-        } finally {
-            if (!signal.aborted) {
-                setEstaCarregando(false);
-            }
-        }
-    }, []);
-
-    useEffect(() => {
-        carregarAluguel({status: StatusAluguel.ATIVO});
-    }, [carregarAluguel]);
-
-    useEffect(() => {
-        return () => {
-            if (abortControllerRef.current) {
-                abortControllerRef.current.abort();
-            }
-        };
-    }, []);
+    const {alertaErro, setAlertaErro, carregar: carregarAluguel} = useListagemPaginada<
+        AluguelResponse,
+        FiltrosAluguel
+    >({
+        buscar: buscarAlugueis,
+        definirCarregando: setEstaCarregando,
+        definirItens: setAlugueis,
+        definirPaginacao: (paginacao) => {
+            setTotalPaginas(paginacao.totalPaginas);
+            setTotalRegistros(paginacao.totalRegistros);
+            setTamanhoPagina(paginacao.tamanhoPagina);
+            setPaginaAtual(paginacao.paginaAtual);
+        },
+        tamanhoPagina: TAMANHO_PAGINA_PADRAO,
+        mensagemErro: 'Erro ao carregar aluguéis',
+    });
 
     async function buscarDetalhes(id: number): Promise<AluguelResponse> {
         validarIdAluguel(id);

@@ -5,7 +5,3 @@ export function normalizarStatusTraje(valor: string): string {
 export function trajeEstaAlugado(status: string): boolean {
   return normalizarStatusTraje(status) === 'alugado';
 }
-
-export function trajePermiteAluguel(status: string): boolean {
-  return normalizarStatusTraje(status) === 'disponivel';
-}

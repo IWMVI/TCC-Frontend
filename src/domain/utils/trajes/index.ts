@@ -1,1 +1,1 @@
-export {normalizarStatusTraje, trajeEstaAlugado, trajePermiteAluguel} from './statusTraje';
+export {normalizarStatusTraje, trajeEstaAlugado} from './statusTraje';

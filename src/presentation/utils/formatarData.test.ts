@@ -1,5 +1,5 @@
 import {normalizarDataIso} from '@domain/utils/comuns/dataIso';
-import {formatarDataBr, formatarDataExtensoBr} from '@/presentation/utils/formatarData';
+import {formatarDataBr} from '@/presentation/utils/formatarData';
 
 describe('formatarDataBr', () => {
   it('formata data ISO como dd/mm/aaaa', () => {
@@ -16,12 +16,5 @@ describe('formatarDataBr', () => {
 
   it('formata array de data do backend', () => {
     expect(formatarDataBr(normalizarDataIso([2026, 5, 1]))).toBe('01/05/2026');
-  });
-});
-
-describe('formatarDataExtensoBr', () => {
-  it('formata data por extenso em português', () => {
-    expect(formatarDataExtensoBr('2026-05-15')).toMatch(/15/);
-    expect(formatarDataExtensoBr('2026-05-15')).toMatch(/2026/);
   });
 });

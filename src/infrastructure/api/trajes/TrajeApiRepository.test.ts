@@ -318,30 +318,4 @@ describe('TrajeApiRepository', () => {
       expect(mockDelete).toHaveBeenCalledWith('/trajes/imagem', { params: { trajeId: 1 } });
     });
   });
-
-  describe('buscarImagem', () => {
-    it('deve buscar imagem do traje quando existir', async () => {
-        const mockGet = jest
-            .fn()
-            .mockResolvedValue({data: {imagemUrl: 'http://exemplo.com/imagem.jpg'}});
-        (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = {
-            get: mockGet,
-        } as unknown as AxiosInstance;
-
-      const resultado = await repositorio.buscarImagem(1);
-
-      expect(resultado).toBe('http://exemplo.com/imagem.jpg');
-    });
-
-    it('deve retornar null quando imagem não existir', async () => {
-      const mockGet = jest.fn().mockRejectedValue(criarAxiosError404());
-        (repositorio as unknown as { trajeApi: AxiosInstance }).trajeApi = {
-            get: mockGet,
-        } as unknown as AxiosInstance;
-
-      const resultado = await repositorio.buscarImagem(1);
-
-      expect(resultado).toBeNull();
-    });
-  });
 });

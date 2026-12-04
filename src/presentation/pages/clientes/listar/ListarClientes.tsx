@@ -20,6 +20,7 @@ import {mascararCelular, mascararCpfCnpj} from '@/presentation/utils/formatacoes
 import {TAMANHO_PAGINA_PADRAO} from '@domain/constants/comuns/paginacao';
 import {ClienteResponse} from '@domain/entidades';
 import {useListagemPaginada} from '@/presentation/hooks/useListagemPaginada';
+import {useExclusaoComConfirmacao} from '@/presentation/hooks/useExclusaoComConfirmacao';
 import {Edit2, Filter, MoreVertical, Trash2} from 'lucide-react';
 import {useCallback, useState} from 'react';
 import {Alert, Dropdown} from 'react-bootstrap';
@@ -31,10 +32,7 @@ export function ListarClientes() {
   const [painelFiltrosAberto, setPainelFiltrosAberto] = useState(false);
   const [filtros, setFiltros] = useState({ termo: '' });
   const [termoAplicado, setTermoAplicado] = useState('');
-  const [modalAberto, setModalAberto] = useState(false);
   const [modalExcluidosAberto, setModalExcluidosAberto] = useState(false);
-  const [clienteParaExcluir, setClienteParaExcluir] = useState<ClienteResponse | null>(null);
-  const [estaExcluindo, setEstaExcluindo] = useState(false);
 
   const buscarClientes = useCallback(
       (busca?: string, pagina?: number) =>
@@ -68,33 +66,23 @@ export function ListarClientes() {
     carregarClientes(undefined, 0);
   }
 
-  function abrirModalExclusao(cliente: ClienteResponse) {
-    setClienteParaExcluir(cliente);
-    setModalAberto(true);
-  }
-
-  function fecharModal() {
-    setModalAberto(false);
-    setClienteParaExcluir(null);
-  }
-
-  async function confirmarExclusao() {
-    if (!clienteParaExcluir) return;
-
-    setEstaExcluindo(true);
-    try {
-      await clienteRepository.deletar(clienteParaExcluir.id);
-      removerCliente(clienteParaExcluir.id);
-      fecharModal();
-      // Recarrega a lista após exclusão
+  const {
+    itemParaExcluir: clienteParaExcluir,
+    modalAberto,
+    estaExcluindo,
+    abrirModalExclusao,
+    fecharModal,
+    confirmarExclusao,
+  } = useExclusaoComConfirmacao<ClienteResponse>({
+    deletar: (id) => clienteRepository.deletar(id),
+    aoExcluirComSucesso: (cliente) => {
+      removerCliente(cliente.id);
       carregarClientes(termoAplicado || undefined, estado.paginaAtual);
-    } catch {
-      fecharModal();
+    },
+    aoFalharExclusao: () => {
       setAlertaErro('Não foi possível excluir o cliente. Tente novamente mais tarde.');
-    } finally {
-      setEstaExcluindo(false);
-    }
-  }
+    },
+  });
 
   function handlePageChange(pagina: number) {
     carregarClientes(termoAplicado || undefined, pagina);

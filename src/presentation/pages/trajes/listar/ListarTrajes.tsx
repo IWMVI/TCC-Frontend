@@ -22,6 +22,7 @@ import type {Coluna} from '@presentation/components/data/Tabela';
 import {ModalVisualizacaoImagem} from '@presentation/components/feedback/ModalVisualizacaoImagem';
 import {useTrajes} from '@presentation/contexts/ContextoTrajes';
 import {FormularioDevolucao} from '@presentation/pages/alugueis/devolver/FormularioDevolucao';
+import {useExclusaoComConfirmacao} from '@/presentation/hooks/useExclusaoComConfirmacao';
 import {Edit2, Filter, ImageIcon, MoreVertical, Trash2} from 'lucide-react';
 import {useCallback, useEffect, useMemo, useState} from 'react';
 import {Alert, Dropdown} from 'react-bootstrap';
@@ -32,9 +33,6 @@ export function ListarTrajes() {
   const [painelFiltrosAberto, setPainelFiltrosAberto] = useState(false);
   const [filtros, setFiltros] = useState({ termo: '' });
   const [termoAplicado, setTermoAplicado] = useState('');
-  const [modalExclusaoAberto, setModalExclusaoAberto] = useState(false);
-  const [trajeParaExcluir, setTrajeParaExcluir] = useState<TrajeResponse | null>(null);
-  const [estaExcluindo, setEstaExcluindo] = useState(false);
   const [modalImagemAberto, setModalImagemAberto] = useState(false);
   const [trajeSelecionado, setTrajeSelecionado] = useState<TrajeResponse | null>(null);
   const [inicializou, setInicializou] = useState(false);
@@ -50,7 +48,6 @@ export function ListarTrajes() {
   // Devolução
   const [modalDevolucaoAberto, setModalDevolucaoAberto] = useState(false);
   const [aluguelParaDevolver, setAluguelParaDevolver] = useState<AluguelResponse | null>(null);
-  const [, setEstaBuscandoAluguel] = useState(false);
 
   function buscarComFiltros() {
     setTermoAplicado(filtros.termo);
@@ -72,44 +69,28 @@ export function ListarTrajes() {
     }
   }, [carregarTrajes, inicializou]);
 
-  const abrirModalExclusao = useCallback((traje: TrajeResponse) => {
-    setTrajeParaExcluir(traje);
-    setModalExclusaoAberto(true);
-  }, []);
-
-  const fecharModalExclusao = useCallback(() => {
-    setModalExclusaoAberto(false);
-    setTrajeParaExcluir(null);
-  }, []);
-
-  const confirmarExclusao = useCallback(async () => {
-    if (!trajeParaExcluir) return;
-
-    setEstaExcluindo(true);
-    try {
-      await removerTraje(trajeParaExcluir.id);
-      fecharModalExclusao();
+  const {
+    itemParaExcluir: trajeParaExcluir,
+    modalAberto: modalExclusaoAberto,
+    estaExcluindo,
+    abrirModalExclusao,
+    fecharModal: fecharModalExclusao,
+    confirmarExclusao,
+  } = useExclusaoComConfirmacao<TrajeResponse>({
+    deletar: (id) => removerTraje(id),
+    aoExcluirComSucesso: () => {
       carregarTrajes(termoAplicado || undefined, estado.paginaAtual);
-    } catch {
-      fecharModalExclusao();
-      if (trajeEstaAlugado(trajeParaExcluir.status)) {
+    },
+    aoFalharExclusao: (_erro, traje) => {
+      if (trajeEstaAlugado(traje.status)) {
         setAlertaErro(
             'Não é possível excluir o traje pois ele está alugado no momento. Realize a devolução antes de excluí-lo.'
         );
       } else {
         setAlertaErro('Não foi possível excluir o traje. Tente novamente mais tarde.');
       }
-    } finally {
-      setEstaExcluindo(false);
-    }
-  }, [
-    trajeParaExcluir,
-    removerTraje,
-    fecharModalExclusao,
-    carregarTrajes,
-    termoAplicado,
-    estado.paginaAtual,
-  ]);
+    },
+  });
 
   const handlePageChange = useCallback(
     (pagina: number) => {
@@ -129,15 +110,12 @@ export function ListarTrajes() {
   }, []);
 
   const abrirDevolucao = useCallback(async (traje: TrajeResponse) => {
-    setEstaBuscandoAluguel(true);
     try {
       const aluguel = await aluguelRepository.buscarAtivoByTrajeId(traje.id);
       setAluguelParaDevolver(aluguel);
       setModalDevolucaoAberto(true);
     } catch {
       setAlertaErro(`Nenhum aluguel ativo encontrado para o traje "${traje.nome}"`);
-    } finally {
-      setEstaBuscandoAluguel(false);
     }
   }, []);
 

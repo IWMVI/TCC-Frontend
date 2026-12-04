@@ -103,20 +103,6 @@ export class TrajeApiRepository implements ITrajeRepository {
     }
   }
 
-  async buscarImagem(trajeId: number): Promise<string | null> {
-    try {
-      const resposta = await this.trajeApi.get<{ imagemUrl: string }>('/trajes/imagem', {
-        params: { trajeId },
-      });
-      return resposta.data.imagemUrl || null;
-    } catch (error_) {
-      if (isAxiosError(error_) && error_.response?.status === 404) {
-        return null;
-      }
-        throw traduzirErroApi(error_, 'Erro ao buscar imagem');
-    }
-  }
-
   async atualizarImagem(trajeId: number, file: File): Promise<string> {
     try {
       const formData = new FormData();
